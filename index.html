@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://ludo-ffa02-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin><link rel="preconnect" href="https://apis.google.com" crossorigin>
 <script>(function(){function mk(){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}}}['localStorage','sessionStorage'].forEach(n=>{try{window[n].getItem('_t')}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e2){}}})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -10,7 +11,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://ludo-ffa02-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){fetch('sw.js',{method:'HEAD'}).then(function(r){if(r.ok)navigator.serviceWorker.register('sw.js').catch(function(){})}).catch(function(){})})}</script>
 <style>
 :root{--gold:#e8c15a;--ink:#f6f1e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
@@ -468,33 +469,47 @@ button:active{filter:brightness(1.12)}
 #acBox{font-size:.9rem;text-align:center;color:#123}#acBox .acid{font:900 1.2rem monospace;color:#0a6a55;margin:4px 0}#acBox small{display:block;word-break:break-all;opacity:.7}
 </style>
 
-<div class="ov" id="shp"><div class="shw"><div class="evh">🛒 Shop<button class="spx" id="shx" aria-label="Band">✖</button></div>
- <div class="tabs"><button id="shTc" class="on">🪙 Coins</button><button id="shTg">💎 Diamonds</button><button id="shTo">📋 Mere Orders</button></div><div id="shl"></div></div></div>
-<div class="ov" id="pay" style="z-index:7"><div class="card" id="payc"></div></div>
-<div class="ov" id="own"><div class="shw"><div class="evh">🛡 Owner Panel<button class="spx" id="owx" aria-label="Band">✖</button></div>
- <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owT">🎨 Theme</button></div><div id="owb"></div>
- <button class="b s" id="owOld" style="width:100%;margin-top:14px">⚙ Game settings (purana admin)</button></div></div>
-<div class="ov" id="lgo" style="z-index:8"><div class="card" style="align-items:center;text-align:center"><div style="font-size:3rem">☁️</div><h2 style="margin:0">Login / Sign up</h2><p style="margin:0;font-size:.9rem">Account banayein taake coins aur diamonds phone badalne par bhi safe rahein.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (kam az kam 6 harf)" autocomplete="current-password"><div style="display:flex;gap:8px;width:100%"><button class="gb y" id="lgIn" style="flex:1">Login</button><button class="gb" id="lgUp" style="flex:1">Sign up</button></div><button id="lgFp" style="background:none;border:0;color:#ffe17a;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 6px">Password bhool gaye? (Reset Email)</button><div id="lgMsg" style="font-size:.8rem;min-height:1em;color:#9ff7c8;line-height:1.35"></div><button class="b s" id="lgG" style="width:100%">🔐 Google se Login</button><button class="b s" id="lgS" style="width:100%">Guest ke taur par khelein</button></div></div>
 <script>
-/* Libraries background mein load hoti hain taake slow internet par bhi home foran aaye */
+/* Firebase libraries turant head mein load hoti hain taake Login ID sabse pehle aur tez load ho */
 window.__libsDone=false;
-(function(){var fb=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'],sup='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',fbLeft=fb.length;
-function fin(){if(window.__libsDone)return;window.__libsDone=true;try{window.__authBoot&&window.__authBoot()}catch(e){}}
-function loadSeqOrPar(){
+(function(){
+  var fb=[
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
+  ],fbLeft=fb.length;
+  function fin(){if(window.__libsDone)return;window.__libsDone=true;try{window.__authBoot&&window.__authBoot()}catch(e){console.error(e)}}
+  if(navigator.onLine===false){window.__authReady=true;window.__bootReady=true;fin();return}
   fb.forEach(function(src){
     var sc=document.createElement('script'),done=false;
     sc.async=false;sc.src=src;
     function one(){if(done)return;done=true;clearTimeout(tm);if(--fbLeft<=0)fin()}
     sc.onload=one;sc.onerror=one;
-    var tm=setTimeout(one,12000);
+    var tm=setTimeout(one,6000);
     document.head.appendChild(sc);
   });
-  var ss=document.createElement('script');ss.async=true;ss.src=sup;document.head.appendChild(ss);
-}
-function start(){if(navigator.onLine===false){window.__authReady=true;window.__bootReady=true;fin();return}loadSeqOrPar()}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
+})();
 </script>
-<script>window.onerror=function(){return true};window.addEventListener('unhandledrejection',function(e){try{e.preventDefault()}catch(x){}});window.addEventListener('error',function(e){try{e.preventDefault()}catch(x){}},true);</script>
+<script>
+window.__errLog=[];
+window.onerror=function(msg,src,line,col,err){
+  try{if(window.__errLog.length<20)window.__errLog.push({msg:String(msg),line:line||0});console.error('LudoErr:',msg,line,err||'')}catch(x){}
+  return true;
+};
+window.addEventListener('unhandledrejection',function(e){
+  try{if(window.__errLog.length<20)window.__errLog.push({msg:String(e&&e.reason||'rejection')});console.error('LudoRej:',e&&e.reason);e.preventDefault()}catch(x){}
+});
+/* Canvas roundRect polyfill for older mobile browsers / WebViews */
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    var rad=typeof r==='number'?r:(Array.isArray(r)?(r[0]||0):0);
+    if(w<2*rad)rad=w/2;if(h<2*rad)rad=h/2;
+    this.beginPath();this.moveTo(x+rad,y);this.arcTo(x+w,y,x+w,y+h,rad);
+    this.arcTo(x+w,y+h,x,y+h,rad);this.arcTo(x,y+h,x,y,rad);this.arcTo(x,y,x+w,y,rad);
+    this.closePath();return this;
+  };
+}
+</script>
 <style id="boardTheme">
 .frame{transform:none!important;margin-bottom:0;padding:1.9%;border:0;border-radius:20px;
  background:linear-gradient(135deg,#a8622c 0%,#8a4b1f 48%,#9d5b29 100%);
@@ -735,7 +750,7 @@ html body .nav button.on:active i{transform:translateY(calc(var(--u)*-34)) scale
 .tl.big[data-m="1"] .ic3d.bot canvas{display:block!important;width:100%!important;height:100%!important;pointer-events:none!important}
 </style>
 
-<style id="offlineCleanCss">#game.offline #brr,#game.offline #bmic,#game.offline .pl.me .mb,#game.offline .avw2 .mb2{display:none!important}</style>
+<style id="offlineCleanCss">#game.offline #brr{display:none!important}#game.offline.no-voice #bmic,#game.offline.no-voice .pl.me .mb,#game.offline.no-voice .avw2 .mb2{display:none!important}</style>
 
 <style id="owPlayersCss">
 .pcbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:#0004;border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:.82rem;color:#eafff7}
@@ -912,7 +927,8 @@ html body.gm.gm{
     radial-gradient(circle at 50% 38%, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 36%, transparent 62%),
     linear-gradient(180deg, var(--th1,#1d4ed8) 0%, var(--th2,#102a78) 56%, var(--th3,#061038) 100%);
   color:#fff;overflow:hidden;
-  transition:opacity .38s ease, visibility .38s ease;
+  transition:opacity .38s cubic-bezier(.22,1,.36,1), transform .38s cubic-bezier(.22,1,.36,1), visibility .38s ease;
+  will-change:opacity,transform;
 }
 #bootSplash::before{
   content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.08;
@@ -920,10 +936,12 @@ html body.gm.gm{
     repeating-linear-gradient(45deg,#fff 0,#fff 28px,transparent 28px,transparent 56px),
     repeating-linear-gradient(-45deg,#fff 0,#fff 28px,transparent 28px,transparent 56px);
   background-size:80px 80px;
+  animation:bsBgDrift 18s linear infinite;
 }
-#bootSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.bs-mid{position:relative;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bsPop .55s cubic-bezier(.2,.9,.3,1)}
-@keyframes bsPop{from{opacity:0;transform:scale(.88) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes bsBgDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(80px,80px,0)}}
+#bootSplash.hide{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
+.bs-mid{position:relative;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bsPop .55s cubic-bezier(.22,1,.36,1)}
+@keyframes bsPop{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .bs-moon{
   position:relative;width:240px;height:210px;display:flex;align-items:center;justify-content:center;
 }
@@ -933,12 +951,19 @@ html body.gm.gm{
   box-shadow:0 0 48px rgba(254,240,138,.45);
   -webkit-mask:radial-gradient(circle at 60% 38%, transparent 40%, #000 42%);
   mask:radial-gradient(circle at 60% 38%, transparent 40%, #000 42%);
+  animation:bsMoonGlow 2.6s ease-in-out infinite alternate;
 }
+@keyframes bsMoonGlow{from{transform:translate(-50%,-50%) scale(.97);opacity:.86}to{transform:translate(-50%,-50%) scale(1.04);opacity:1}}
 .bs-logo-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;--s:44px}
 #bootSplash .d3r{display:flex;justify-content:center;gap:18px;z-index:5}
+#bootSplash .d3w{animation:bsDiceFloat 2.2s ease-in-out infinite}
+#bootSplash .d3w:nth-child(2){animation-delay:.28s}
+#bootSplash .d3w:nth-child(3){animation-delay:.56s}
+@keyframes bsDiceFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 #bootSplash .d3m{opacity:1!important}
-#bsL{display:block;width:196px;height:auto;overflow:visible;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-.bs-foot{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:340px}
+#bsL{display:block;width:196px;height:auto;overflow:visible;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));animation:bsLogoPulse 2.8s ease-in-out infinite}
+@keyframes bsLogoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.bs-foot{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:340px;width:100%}
 .bs-conn{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .bs-spin{
   width:22px;height:22px;border-radius:50%;
@@ -947,7 +972,14 @@ html body.gm.gm{
   animation:bsSpin .78s linear infinite;
 }
 @keyframes bsSpin{to{transform:rotate(360deg)}}
+.bs-bar{width:min(240px,72vw);height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.bs-bar>i{display:block;height:100%;width:18%;border-radius:99px;background:linear-gradient(90deg,#38f9ff,#ffd54a,#5be82a);box-shadow:0 0 10px rgba(255,213,74,.7);transition:width .24s cubic-bezier(.22,1,.36,1)}
 .bs-tip{font-size:13.5px;line-height:1.4;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* Smooth Pro Modal & Button Micro-Interactions */
+.ov[style*="flex"] .card,.ov[style*="flex"] .shw,.ov[style*="flex"] .evw{animation:proModalIn .26s cubic-bezier(.22,1,.36,1)}
+@keyframes proModalIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+button{transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s ease}
+button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -960,9 +992,17 @@ html body.gm.gm{
   </div>
   <div class="bs-foot">
     <div class="bs-conn"><span class="bs-spin" aria-hidden="true"></span><span id="bsTxt">Connecting...</span></div>
+    <div class="bs-bar" aria-hidden="true"><i id="bsBar"></i></div>
     <div class="bs-tip" id="bsTip">Tip: You could invite online friends to play games together.</div>
   </div>
 </div>
+<div class="ov" id="shp"><div class="shw"><div class="evh">🛒 Shop<button class="spx" id="shx" aria-label="Band">✖</button></div>
+ <div class="tabs"><button id="shTc" class="on">🪙 Coins</button><button id="shTg">💎 Diamonds</button><button id="shTo">📋 Mere Orders</button></div><div id="shl"></div></div></div>
+<div class="ov" id="pay" style="z-index:7"><div class="card" id="payc"></div></div>
+<div class="ov" id="own"><div class="shw"><div class="evh">🛡 Owner Panel<button class="spx" id="owx" aria-label="Band">✖</button></div>
+ <div class="tabs"><button id="owO" class="on">📥 Orders</button><button id="owG">🎁 Do</button><button id="owP">👥 Players</button><button id="owM">💬 Chat</button><button id="owC">💳 Payment</button><button id="owK">🏷 Prices</button><button id="owL">🔗 Links</button><button id="owS">🛟 Support</button><button id="owT">🎨 Theme</button></div><div id="owb"></div>
+ <button class="b s" id="owOld" style="width:100%;margin-top:14px">⚙ Game settings (purana admin)</button></div></div>
+<div class="ov" id="lgo" style="z-index:8"><div class="card" style="align-items:center;text-align:center"><div style="font-size:3rem">☁️</div><h2 style="margin:0">Login / Sign up</h2><p style="margin:0;font-size:.9rem">Account banayein taake coins aur diamonds phone badalne par bhi safe rahein.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (kam az kam 6 harf)" autocomplete="current-password"><div style="display:flex;gap:8px;width:100%"><button class="gb y" id="lgIn" style="flex:1">Login</button><button class="gb" id="lgUp" style="flex:1">Sign up</button></div><button id="lgFp" style="background:none;border:0;color:#ffe17a;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:2px 6px">Password bhool gaye? (Reset Email)</button><div id="lgMsg" style="font-size:.8rem;min-height:1em;color:#9ff7c8;line-height:1.35"></div><button class="b s" id="lgG" style="width:100%">🔐 Google se Login</button><button class="b s" id="lgS" style="width:100%">Guest ke taur par khelein</button></div></div>
 <script id="bootSplashJs">
 (function(){
   try{
@@ -1001,26 +1041,31 @@ html body.gm.gm{
       'Tip: League mein jeet kar Bronze se Royal division tak upar jayein.'
     ];
     if(tp)tp.textContent=tips[Math.floor(Math.random()*tips.length)];
-    var t0=Date.now(),done=false;
+    try{
+      var _cRaw=localStorage.getItem('ludoRoyal');
+      if(_cRaw&&tx){var _cObj=JSON.parse(_cRaw);if(_cObj&&_cObj.pid)tx.textContent='Loading ID '+_cObj.pid+'...';else tx.textContent='Loading Login ID...'}
+    }catch(x){}
+    var t0=Date.now(),done=false,bar=document.getElementById('bsBar');
     function closeSplash(){
       if(done)return;done=true;
+      if(bar)bar.style.width='100%';
       if(tx)tx.textContent='Ready!';
       setTimeout(function(){
         sp.classList.add('hide');
-        setTimeout(function(){sp.style.display='none'},400);
-      },120);
+        setTimeout(function(){sp.style.display='none'},380);
+      },110);
     }
     var iv=setInterval(function(){
       var el=Date.now()-t0;
-      if(tx&&el>900&&!window.__bootReady)tx.textContent='Loading ID & Home...';
-      var authDone=!!(window.__bootReady||el>=2700);
-      var threeDone=!!(typeof window.THREE!=='undefined'||el>=2600);
-      if(el>=950&&authDone&&threeDone){
+      if(bar){var p=window.__bootReady?96:Math.min(88,18+Math.round(el/22));bar.style.width=p+'%'}
+      if(tx&&el>450&&!window.__bootReady)tx.textContent='Loading Login ID...';
+      var authDone=!!(window.__bootReady||el>=1900);
+      if(el>=250&&authDone){
         clearInterval(iv);
         closeSplash();
       }
-    },80);
-    setTimeout(function(){clearInterval(iv);closeSplash()},3400);
+    },60);
+    setTimeout(function(){clearInterval(iv);closeSplash()},2200);
   }catch(e){}
 })();
 </script>
@@ -1034,7 +1079,7 @@ html body.gm.gm{
  <div id="uname" style="text-align:center;font-weight:800;margin-top:-6px"></div>
  <button class="b" id="rejoinBtn" style="display:none;margin:10px auto">🔁 Back to Game</button>
  <div class="g2">
-  <button class="tl big" data-m="1" aria-label="Play against bot" style="background:linear-gradient(160deg,#ffd84d,#f08a1c)"><i class="ic3d bot"><canvas id="botCv" aria-hidden="true"></canvas></i></button>
+  <button class="tl big" data-m="1" aria-label="Play against bot" style="background:linear-gradient(160deg,#ffd84d,#f08a1c)"><span class="botDiceWrap" aria-hidden="true"><span class="bdice d1"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bdice d2"><i></i><i></i><i></i><i></i></span></span><span class="botLbl">Bot Game</span></button>
   <button class="tl big online" id="onlineBtn"><i class="ic3d onl"><canvas id="onlCv" aria-hidden="true"></canvas></i>Online Game</button></div>
  <div class="g3">
   <button class="tl sm" data-soon="Tournament" style="background:linear-gradient(160deg,#a855f7,#6d28d9)"><i>🏆</i>Tournament</button>
@@ -1376,7 +1421,44 @@ const capSfx=()=>{noise(.18,.35,700);tone(420,.28,'sawtooth',.14,.25);tone(160,.
 const homeSfx=()=>[659,784,988,1319].forEach((f,i)=>tone(f,.22,'triangle',.16,0,i*.08));
 const turnDing=()=>{tone(880,.12,'sine',.14);tone(1175,.18,'sine',.1,0,.09)};
 const sixSfx=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.14,'triangle',.14,0,i*.05));
-function talk(t,pitch,rate){if(!S.sound||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.pitch=pitch;u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function pickGirlVoice(lang){
+  try{
+    const vs=speechSynthesis.getVoices()||[];
+    const l2=(lang||'en-US').slice(0,2).toLowerCase();
+    const femRe=/(female|woman|girl|samantha|victoria|karen|tessa|fiona|moira|veena|lekha|heera|kalpana|zira|hazel|susan|aria|jenny|natasha|salma|laila|fatima|aisha|noor|google.*(uk english female|hindi|urdu|bengali|bangla|arabic|indonesian))/i;
+    return vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l2)&&femRe.test(v.name))
+      ||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l2))
+      ||vs.find(v=>femRe.test(v.name))||null;
+  }catch(e){return null}
+}
+function detectLangCode(t){
+  const s=String(t||'');
+  if(/[\u0980-\u09FF]/.test(s))return 'bn-BD';
+  if(/[\u0900-\u097F]/.test(s))return 'hi-IN';
+  if(/[\u0600-\u06FF]/.test(s)){
+    if(/[ٹڈڑںےہھگچپژ]/.test(s)||/(کیسے|سلام|اچھا|کھیل|جیت|گیا|ہو|میں|آپ)/.test(s))return 'ur-PK';
+    return 'ar-SA';
+  }
+  if(/\b(salam|assalam|kaise|kya|haal|theek|acha|yaar|bhai|jaan|khel|jeet|haar|goti|baari|abhi|shukriya|chalo|mera|teri|tum|aap|bohot|zabardast)\b/i.test(s))return 'ur-PK';
+  if(/\b(kemon|acho|bhalo|valo|khela|darun|dhonnobad|tumi|ami|ki khobor|khub)\b/i.test(s))return 'bn-BD';
+  return 'en-US';
+}
+function talk(t,pitch,rate,lang){
+  if(!S.sound||!window.speechSynthesis)return;
+  try{
+    const clean=String(t||'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim();
+    if(!clean)return;
+    const u=new SpeechSynthesisUtterance(clean);
+    const lc=lang||detectLangCode(clean);
+    u.lang=lc;
+    const fv=pickGirlVoice(lc);
+    if(fv)u.voice=fv;
+    u.pitch=pitch||1.38;
+    u.rate=rate||1.02;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 function react(e){const el=document.createElement('div');el.className='rx';el.textContent=e;$('bw').appendChild(el);setTimeout(()=>el.remove(),1300)}
 const happy=()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.13,0,i*.07));noise(.4,.08,6000,.3)};
 const sad=()=>[392,370,349,311].forEach((f,i)=>tone(f,i<3?.28:.7,'triangle',.16,i<3?.97:.8,i*.3));
@@ -1453,7 +1535,7 @@ function layout(){
     if(e._hl!==hl){e._hl=hl;e.classList.toggle('hl',hl)}
   }));
 }
-function label(p){if(ONL)return p===mySeat?S.name:((oppName||'Dost')+(absent?' 💤':''));if(mode===1)return p===3?S.name:(FK?FK.n:'Bot');return N[p]}
+function label(p){if(ONL)return p===mySeat?S.name:((oppName||'Dost')+(absent?' 💤':''));if(mode===1)return p===3?S.name:(FK?FK.n:(window.__botPersona&&window.__botPersona.n||'Ayesha Khan'));return N[p]}
 function movable(){const r=[];pos[cur].forEach((q,i)=>{if(q<0?roll===6:(q+roll<=56&&((variant!=='master'&&variant!=='quick')||capd[cur]||q>50||q+roll<=50)))r.push(i)});return r}
 function captures(p,i){const q=pos[p][i];if(q<0&&roll!==6)return 0;const n=q<0?0:q+roll;if(n>50)return 0;const a=(START[p]+n)%52;if(SAFE.has(a))return 0;
   let k=0;act.forEach(o=>{if(o!==p)pos[o].forEach(v=>{if(v>=0&&v<=50&&(START[o]+v)%52===a)k++})});if(variant==='arrow'&&[9,22,35,48].includes(n)&&k>=2)return 0;return k}
@@ -1480,15 +1562,15 @@ function update(){
 const say=t=>$('msg').textContent=t;
 function doRoll(fv){
   rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||(1+(Math.random()*6|0));face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const iv=setInterval(()=>{diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}if(human.includes(cur))emote('six',cur)}shown=roll;update();after()}},70);
+  const iv=setInterval(()=>{diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}if(mode===1&&!human.includes(cur)&&Math.random()<.45)botReactEvent('six',cur)}shown=roll;update();after()}},70);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
   if(roll===6){
     bank.push(6);rollingF=false;
-    if(bank.length>=3){say('Teen 6 lagatar! Sab 6 khatam');bank=[];pq=[];sc[cur]=0;nxT=setTimeout(()=>next(false),rrT!==null?UNDO_MS:1100);return}
+    if(bank.length>=3){say('Teen 6 lagatar! Sab 6 khatam');bank=[];pq=[];sc[cur]=0;nxT=setTimeout(()=>next(false),rrT!==null?UNDO_MS:600);return}
     say('6! Goti nahi chalegi, dobara dice ghumayein');
-    nxT=setTimeout(()=>next(true),rrT!==null?UNDO_MS:700);return}
+    nxT=setTimeout(()=>next(true),rrT!==null?UNDO_MS:260);return}
   bank.push(roll);pq=bank;bank=[];pendX=false;rollingF=false;
   startQueue(true);
 }
@@ -1500,11 +1582,11 @@ function bestPair(rand){const a=pairs();if(!a.length)return null;if(rand)return 
 function startQueue(first){
   pickMulti=false;selV=null;hidePop();
   const vals=valsFor();
-  if(!vals.length){pq=[];if(first){say('Koi chaal nahi');update();nxT=setTimeout(()=>next(false),rrT!==null?UNDO_MS:700)}else next(pendX);return}
+  if(!vals.length){pq=[];if(first){say('Koi chaal nahi');update();nxT=setTimeout(()=>next(false),rrT!==null?UNDO_MS:300)}else next(pendX);return}
   if(!human.includes(cur)){
     if(ONL){roll=vals[0];shown=roll;try{face(roll)}catch(e){}mv=[];phase='rwait';busy=false;say(absent?'Samne wala door hai, auto chaal':'Samne wale ki chaal');update();if(absent)autoMove();return}
     const b=bestPair(!S.smart);roll=b.r;shown=roll;try{face(roll)}catch(e){}mv=[b.i];update();
-    setTimeout(()=>move(b.i),Math.min(S.speed,450));return}
+    setTimeout(()=>move(b.i),Math.min(S.speed||280,220));return}
   if(vals.length===1){roll=vals[0];shown=roll;try{face(roll)}catch(e){}mv=movable();update();processMoves();return}
   pickMulti=true;roll=vals[0];shown=roll;try{face(roll)}catch(e){}
   mv=[];vals.forEach(v=>movesFor(v).forEach(i=>{if(!mv.includes(i))mv.push(i)}));
@@ -1567,25 +1649,26 @@ function move(i){
 }
 function fin(i,q,cap){
   const p=cur;let extra=false;tock2();
-  if(cap){if(coinGame()&&human.includes(p))addXp('kill',cap);if(human.includes(p))try{dtAdd('kills',cap)}catch(e){}kills[p]+=cap;const a=(START[p]+pos[p][i])%52;act.forEach(o=>{if(o!==p)pos[o]=pos[o].map(v=>(v>=0&&v<=50&&(START[o]+v)%52===a)?-1:v)});const f=!capd[p];capd[p]=1;extra=true;say(f&&(variant==='quick'||variant==='master')?'Goti kat gayi! Ghar khul gaya 🔓':'Goti kat gayi!');capSfx();burst(PATH[a]);kill(p,act.find(o=>o!==p));if(f&&(variant==='quick'||variant==='master'))setTimeout(unlock,1300)}
-  if(pos[p][i]===56){if(coinGame()&&human.includes(p))addXp('end',1);extra=true;say('Goti ghar pohanchi!');homeSfx();emote('laugh',p)}
+  if(cap){try{window.__boardHitShake&&window.__boardHitShake()}catch(e){}if(mode===1){if(human.includes(p))botReactEvent('userCap',1);else botReactEvent('botCap',p)}if(coinGame()&&human.includes(p))addXp('kill',cap);if(human.includes(p))try{dtAdd('kills',cap)}catch(e){}kills[p]+=cap;const a=(START[p]+pos[p][i])%52;act.forEach(o=>{if(o!==p)pos[o]=pos[o].map(v=>(v>=0&&v<=50&&(START[o]+v)%52===a)?-1:v)});const f=!capd[p];capd[p]=1;extra=true;say(f&&(variant==='quick'||variant==='master')?'Goti kat gayi! Ghar khul gaya 🔓':'Goti kat gayi!');capSfx();burst(PATH[a]);kill(p,act.find(o=>o!==p));if(f&&(variant==='quick'||variant==='master'))setTimeout(unlock,1300)}
+  if(pos[p][i]===56){if(coinGame()&&human.includes(p))addXp('end',1);extra=true;say('Goti ghar pohanchi!');homeSfx();if(human.includes(p))emote('laugh',p);else if(mode===1){botReactEvent('home',p)}}
   if(variant==='arrow'){const qq=pos[p][i],nq=qq===48?51:([9,22,35].includes(qq)?qq+4:-1);
     if(nq>0){pos[p][i]=nq;extra=true;unlock();say(qq===48?'🔥 Arrival arrow! Ending track mein, dobara chaal':'🔥 Arrow! Goti aage gayi, dobara chaal');layout()}}
   phase='wait';update();
   if(variant==='quick'?pos[p].some(v=>v===56):pos[p].every(v=>v===56)){
     if(coinGame()){dtGame(p);S.games++;if(human.includes(p)){S.wins++;S.coins+=stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;save();update()}
     over=true;winSeat=p;S.sess=null;save();try{if(ONL&&curRoom&&isHost)getDb().ref('ludo/live/'+curRoom).remove()}catch(e){}showWin(p);$('win').style.display='flex';if(mode!==1||human.includes(p)){confetti();fanfare();emote('laugh',p)}else emote('sad',3);return}
-  pendX=pendX||extra;setTimeout(()=>{if(pq.length)startQueue(false);else next(pendX)},380);
+  pendX=pendX||extra;setTimeout(()=>{if(pq.length)startQueue(false);else next(pendX)},110);
 }
 function next(extra){
   if(!extra){sc=[0,0,0,0];bank=[];pq=[]}pendX=false;pickMulti=false;selV=null;hidePop();
   if(!extra)cur=act[(act.indexOf(cur)+1)%act.length];
   phase='roll';busy=false;mv=[];shown=0;update();
   if(ONL&&pendHand)sendSnap();
-  if(!human.includes(cur)){busy=true;update();if(ONL){if(absent){say('Samne wala door hai, auto chal raha hai');setTimeout(()=>{if(absent&&!human.includes(cur)&&phase==='roll'&&!rollingF)doRoll()},S.speed)}else say('Samne wale ki baari');return}say('Bot soch raha hai');setTimeout(doRoll,S.speed)}else{say('Dice phenkein');turnDing()}
+  if(!human.includes(cur)){busy=true;update();if(ONL){if(absent){say('Samne wala door hai, auto chal raha hai');setTimeout(()=>{if(absent&&!human.includes(cur)&&phase==='roll'&&!rollingF)doRoll()},S.speed)}else say('Samne wale ki baari');return}say('Bot chal raha hai');setTimeout(doRoll,Math.min(S.speed||350,240))}else{say('Dice phenkein');turnDing()}
 }
 function begin(m){try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'50 Bot':(m===1?'Bot':'Offline')))}catch(e){}
   if(!BOTM)FK=null;BOTM=false;
+  if(m===1&&!FK&&typeof FKN!=='undefined'){const bi=Math.random()*FKN.length|0,CITIES=['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad','Multan'];window.__botPersona={n:FKN[bi],city:CITIES[bi%CITIES.length],dp:typeof fkDP==='function'?fkDP(bi+(Math.random()*4|0)):''}}else if(FK){window.__botPersona=Object.assign({city:'Lahore'},FK)}
   if(m===1&&FK){if(S.coins<stake){toast('Coins kam hain, '+stake+' chahiye');return}S.coins-=stake;save();dtAdd('online',1)}
   mode=m;act=m===4?[0,1,2,3]:[3,1];human=m===1?[3]:act.slice();variant=cfg.v;magic=cfg.mg;NT=4;capd=[0,0,0,0];mg=[1,1,1,1];kills=[0,0,0,0];over=false;winSeat=-1;
   pos=[0,1,2,3].map(()=>Array(NT).fill(-1).map((v,i)=>variant==='quick'&&i===0?0:v));cur=act[0];phase='roll';busy=false;mv=[];
@@ -1730,7 +1813,7 @@ function react(e,p){
 function bubble(t,p){const av=document.querySelector('#pl'+p+' .av');if(!av)return;const r=av.getBoundingClientRect(),el=document.createElement('div');el.className='bb';el.textContent=t;el.style.left=r.left+r.width/2+'px';el.style.top=r.top-8+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}
 function emote(t,p){p=p==null?3:p;const m={laugh:['😂','laugh'],sad:['😭','cry'],six:['🔥','wow']}[t]||['🙂','happy'];react(m[0],p);SFX[m[1]]()}
 function kill(k,v){emote('sad',v);setTimeout(()=>react('😎',k),450)}
-function botReply(){if(mode!==1||!act.length)return;const x=EM[[2,3,4,6,9,10,14,15][Math.random()*8|0]];react(x[0],1);SFX[x[2]]()}
+function botReply(){if(mode!==1||!act.length)return;const x=EM[[2,3,4,6,9,10,14,15][Math.random()*8|0]];setTimeout(()=>{if(!act.length||over)return;react(x[0],1);SFX[x[2]]();if(Math.random()<.55){const r=_botPick(['Haha 😄','Acha ji! 😉','Oye hoye 😂','Wah! 😊']);bubble(r,1);if(S.sound&&vcOn)talk(r,1.42,1.02,'ur-PK')}},650+Math.random()*700)}
 function openSheet(k){const g=$('shg');g.className=k;g.innerHTML=k==='emo'?EM.map((x,i)=>`<button data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join(''):VO.map((x,i)=>`<button data-i="${i}">🔊 ${x}</button>`).join('');$('sheet').style.display='flex'}
 $('bemo').onclick=()=>openSheet('emo');
 $('sheet').onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='sheet')$('sheet').style.display='none';return}const i=+b.dataset.i;
@@ -2358,7 +2441,7 @@ async function openPlayerProfile(uid,fb){
   $('pfry').textContent=Math.min(5,Math.floor(wn/10));
   const bd=[['🥇',wn>=1,'Pehli jeet'],['🔥',gm>=10,'10 games'],['💰',cn>=1000,'1000 coins']];
   $('pfbg').innerHTML=bd.map(b=>'<i title="'+b[2]+'" style="'+(b[1]?'background:linear-gradient(#ffd45a,#e39a1c)':'')+'">'+(b[1]?b[0]:'＋')+'</i>').join('');
-  $('pfv').style.zIndex='25';$('pfv').style.display='flex';
+  try{front($('pfv'))}catch(e){}$('pfv').style.zIndex='30';$('pfv').style.display='flex';
 }
 $('lv').onclick=openProfile;
 $('pfx').onclick=()=>{$('pfv').style.display='none';$('pfv').style.zIndex=''};
@@ -2566,31 +2649,46 @@ async function makePid(db,u){
     if(!r.committed)continue;const id=r.snapshot.val();
     try{await db.ref('ids/'+id).set(u.uid);return id}catch(e){}}
   throw new Error('ID nahi ban saki')}
+function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx||''}}
 function googleLogin(){
-  if(!authOK()){toast('Login abhi set nahi hua (Firebase key chahiye)');return}
+  if(!authOK()){
+    if(!window.__libsDone){setLgMsg('⏳ Login load ho raha hai...',true);window.__pendingLogin=()=>googleLogin();return}
+    toast('Login abhi set nahi hua (Firebase key chahiye)');return;
+  }
+  setLgMsg('⏳ Google se login ho raha hai...',true);
   const au=fbApp().auth(),pr=new firebase.auth.GoogleAuthProvider();
   au.signInWithPopup(pr).catch(e=>{
     const c=e&&e.code;
     if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')au.signInWithRedirect(pr);
-    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')toast('Login fail: '+(c||e.message))})}
+    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'){setLgMsg('Login fail: '+(c||e.message),false);toast('Login fail: '+(c||e.message))}
+    else setLgMsg('',true);
+  })}
 function logout(){
   if(!confirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).'))return;
   try{if(fUser)getDb().ref('users/'+fUser.uid).update({online:false,lastOff:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
   try{fbApp().auth().signOut()}catch(e){}
+  try{sessionStorage.removeItem('lgSkip')}catch(e){}
   fUser=null;fAdm=false;Object.assign(S,{coins:500,gems:0,games:0,wins:0,losses:0,lv:1,xp:0,xd:null,lr:{},dr:null,dt:null,frAt:0,pid:null,uid:null,sess:null});save();homeStats();renderAcct();try{$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex';front($('lgo'))}catch(e){}}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 async function onUser(u){
   window.__authReady=true;
   if(gRef){try{gRef.off()}catch(e){}gRef=null}
   fUser=u;fAdm=false;cReady=false;cLast='';
   if(banRef){try{banRef.off()}catch(e){}banRef=null}showBan(null);
-  [gmRef,cnRef].forEach(r=>{try{r&&r.off()}catch(e){}});gmRef=cnRef=null;
+  [gmRef,cnRef,window._lvSyncRef].forEach(r=>{try{r&&r.off()}catch(e){}});gmRef=cnRef=window._lvSyncRef=null;
   if(presRef&&presCb){try{presRef.off('value',presCb)}catch(e){}presRef=null;presCb=null}
   if(!u){window.__bootReady=true;renderAcct();authGate();return}
-  $('lgo').style.display='none';
+  $('lgo').style.display='none';setLgMsg('',true);
+  /* Agar cached ID pehle se hai to turant Home aur Login ID dikhao, cloud background mein sync hoga */
+  if(S.pid&&S.uid===u.uid){homeStats();renderAcct();window.__bootReady=true}
   const db=getDb();
   banRef=db.ref('bans/'+u.uid);banRef.on('value',x=>showBan(x.val()));
   try{
-    const v=(await db.ref('users/'+u.uid).once('value')).val();
+    const [uSnap,admSnap]=await withTimeout(Promise.all([
+      db.ref('users/'+u.uid).once('value'),
+      db.ref('admins/'+u.uid).once('value').catch(()=>({val:()=>false}))
+    ]),5500);
+    const v=uSnap.val();
     const prov=(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||'';
     if(v&&v.pid){loadCloud(v);S.pid=v.pid}
     else{const pid=await makePid(db,u);S.pid=pid;
@@ -2599,7 +2697,8 @@ async function onUser(u){
     cpC=(v&&v.pid)?(+v.coins||0):Math.min(S.coins||0,500);cReady=true;cLast=(cpC===S.coins)?JSON.stringify(cloudData()):'';save();homeStats();window.__bootReady=true;
     gmRef=db.ref('users/'+u.uid+'/gems');gmRef.on('value',x=>{S.gems=Math.max(0,+x.val()||0);save();homeStats()});
     cnRef=db.ref('users/'+u.uid+'/coins');cnRef.on('value',x=>{if(!pushing)adoptCoins(x.val())});
-    fAdm=(await db.ref('admins/'+u.uid).once('value')).val()===true;
+    window._lvSyncRef=db.ref('users/'+u.uid+'/lv');window._lvSyncRef.on('value',x=>{const nl=Math.max(1,Math.floor(+x.val()||1));if(nl!==(S.lv||1)){S.lv=nl;save();homeStats()}});
+    fAdm=admSnap.val()===true;
     gRef=db.ref('grants/'+u.uid);gRef.on('child_added',applyGrant);
     try{
       const uRef=db.ref('users/'+u.uid);
@@ -2614,7 +2713,11 @@ async function onUser(u){
       presRef.on('value',presCb);
     }catch(e){}
     toast('✅ Login ho gaya • ID '+S.pid);
-  }catch(e){toast('Cloud error: '+((e&&(e.code||e.message))||e))}
+  }catch(e){
+    window.__bootReady=true;
+    if(e&&e.message==='timeout')toast('Network slow hai — cached ID chal rahi hai');
+    else toast('Cloud error: '+((e&&(e.code||e.message))||e));
+  }
   renderAcct()}
 function applyGrant(snap){
   const g=snap.val();if(!g)return;
@@ -2625,7 +2728,10 @@ function applyGrant(snap){
     toast('🎁 '+(c?(c>0?'+':'')+fmtK(c)+' coins ':'')+(gm?(gm>0?'+':'')+fmtK(gm)+' 💎':''))}).catch(()=>{})}
 function authGate(){
   if(authSeen)return;authSeen=true;
-  /* login sirf online/shop par maangi jati hai */}
+  /* App par click karne par agar user login nahi hai to pehle Login ID screen kholo */
+  let skipped=false;try{skipped=sessionStorage.getItem('lgSkip')==='1'}catch(e){}
+  if(!fUser&&!skipped&&authOK()){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}
+}
 function renderAcct(){
   const b=$('acBox');if(!b)return;
   if(fUser){
@@ -2642,19 +2748,24 @@ function renderAcct(){
   $('stAdm').style.display=fAdm?'':'none'}
 $('lgG').onclick=googleLogin;
 function emailAuth(up){
-  if(!authOK()){toast('Login abhi set nahi hua (Firebase key chahiye)');return}
+  if(!authOK()){
+    if(!window.__libsDone){setLgMsg('⏳ Login load ho raha hai...',true);window.__pendingLogin=()=>emailAuth(up);return}
+    toast('Login abhi set nahi hua (Firebase key chahiye)');return;
+  }
   const e=$('lgE').value.trim(),p=$('lgP').value;
-  if(!/^\S+@\S+\.\S+$/.test(e)){toast('Email sahi likhein');return}
-  if(p.length<6){toast('Password kam az kam 6 harf ka ho');return}
+  if(!/^\S+@\S+\.\S+$/.test(e)){setLgMsg('Email sahi likhein',false);toast('Email sahi likhein');return}
+  if(p.length<6){setLgMsg('Password kam az kam 6 harf ka ho',false);toast('Password kam az kam 6 harf ka ho');return}
+  setLgMsg(up?'⏳ Account ban raha hai...':'⏳ Login ho raha hai...',true);
   const au=fbApp().auth();
   (up?au.createUserWithEmailAndPassword(e,p):au.signInWithEmailAndPassword(e,p)).catch(er=>{
     const c=er&&er.code;
-    toast(c==='auth/email-already-in-use'?'Ye email pehle se hai, Login karein':
+    const msg=c==='auth/email-already-in-use'?'Ye email pehle se hai, Login karein':
       (c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')?'Email ya password galat hai':
       c==='auth/user-not-found'?'Account nahi mila, Sign up karein':
       c==='auth/weak-password'?'Password kamzor hai':
       c==='auth/operation-not-allowed'?'Firebase mein Email/Password on karein':
-      'Fail: '+(c||er.message))})}
+      'Fail: '+(c||er.message);
+    setLgMsg(msg,false);toast(msg)})}
 $('lgIn').onclick=()=>emailAuth(0);$('lgUp').onclick=()=>emailAuth(1);
 $('lgFp').onclick=()=>{
   const m=$('lgMsg');
@@ -2672,7 +2783,7 @@ $('lgFp').onclick=()=>{
     });
   }catch(ex){setM('Error: '+(ex.message||ex),false)}
 };
-$('lgS').onclick=()=>{S.skipD=todayK();save();$('lgo').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
+$('lgS').onclick=()=>{try{sessionStorage.setItem('lgSkip','1')}catch(e){}S.skipD=todayK();save();$('lgo').style.display='none';if(window.__retToStg){window.__retToStg=false;$('stg').style.display='flex'}};
 
 var LINKS={};
 function lnApply(){try{$('stVr').textContent='Version '+(LINKS.version||'1.0')+' • © 2026 123 Ludo'}catch(e){}}
@@ -2735,10 +2846,10 @@ async function lgOpen(){try{lgInit()}catch(e){}const o=$('lgO');o.style.display=
   a=Object.values(map).sort((p,q)=>((+q.e||0)-(+p.e||0))||((p.pid||0)-(q.pid||0)));
  }catch(e){$('lgR').textContent='Load nahi hua (league rule chahiye)';return}
  const u=lgUid(),M=['🥇','🥈','🥉'];let my=a.findIndex(z=>z.k===u);
- const row=(z,i,me,sticky)=>{const fl=lgFlag(z.c);return '<div class="lr'+(me?' me':'')+'" data-u="'+esc(z.k||'')+'"><div class="rk">'+(i<3&&!sticky?M[i]:i+1)+'</div>'+lgAv(z)+'<div class="nm"><b>'+esc(z.n||'Player')+'</b>'+(fl?'<small>'+fl+'</small>':'')+'</div><div class="er">🪙 '+lgFmt(z.e)+'</div></div>'};
+ const row=(z,i,me,sticky)=>{const fl=lgFlag(z.c),pidTxt=z.pid?'ID '+esc(z.pid):'';const sub=[fl,pidTxt].filter(Boolean).join(' • ');return '<div class="lr'+(me?' me':'')+'" style="cursor:pointer" data-u="'+esc(z.k||'')+'"><div class="rk">'+(i<3&&!sticky?M[i]:i+1)+'</div>'+lgAv(z)+'<div class="nm"><b>'+esc(z.n||'Player')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="er">🪙 '+lgFmt(z.e)+'</div></div>'};
  window.__lgMy={r:my>=0?my+1:0};$('lgR').style.cssText='';$('lgR').innerHTML=a.slice(0,50).map((z,i)=>row(z,i,i===my,0)).join('')||'<p style="text-align:center">Abhi koi player nahi. Match jeet kar rank banayein!</p>';
- if(my<0||my>=50)$('lgL').insertAdjacentHTML('beforeend',row({k:u||'',n:S.name,a:A5[S.av],p:S.photo===window.__dpOK?S.photo:null,c:S.country||'',e:S.le||0},my>=0?my:a.length,1,1));
- $('lgL').querySelectorAll('.lr').forEach(r=>{r.onclick=()=>{const k=r.dataset.u||'';if(r.classList.contains('me')||!k||(lgUid&&k===lgUid())){if(typeof openProfile==='function'){openProfile();$('pfv').style.zIndex='25'}return}const z=a.find(x=>x.k===k)||{k,n:S.name,a:A5[S.av],p:S.photo===window.__dpOK?S.photo:null,pid:S.pid||0};if(typeof openPlayerProfile==='function')openPlayerProfile(k,z)}})}
+ if(my<0||my>=50)$('lgL').insertAdjacentHTML('beforeend',row({k:u||'',pid:S.pid||0,n:S.name,a:A5[S.av],p:S.photo===window.__dpOK?S.photo:null,c:S.country||'',e:S.le||0},my>=0?my:a.length,1,1));
+ $('lgL').querySelectorAll('.lr').forEach(r=>{r.onclick=()=>{const k=r.dataset.u||'';if(r.classList.contains('me')||!k||(lgUid&&k===lgUid())){if(typeof openProfile==='function'){openProfile();try{front($('pfv'))}catch(e){}$('pfv').style.zIndex='30'}return}const z=a.find(x=>x.k===k)||{k,n:'Player',a:'🙂',p:null,pid:0};if(typeof openPlayerProfile==='function')openPlayerProfile(k,z)}})}
 function lgModal(h,c){const m=$('lgM');m.style.display='flex';m.innerHTML='<div class="bx '+(c||'')+'">'+h+(c==='dv'?'':'<button class="gb" id="lgMx" style="width:100%;margin-top:8px">Back</button>')+'</div>'+(c==='dv'?'<button class="hexx" id="lgMx">✖</button>':'');$('lgMx').onclick=()=>m.style.display='none'}
 function lgDivs(){const my=window.__lgMy||{},d=S.ld||0,ph=(typeof S.photo==='string'&&S.photo===window.__dpOK)?S.photo:null;
  const mk=(c,n)=>'<i class="md '+c+'">'+n+'</i>';
@@ -2880,10 +2991,11 @@ window.__authBoot=function(){
   if(window.__authDone)return;window.__authDone=1;
   try{bindLiveVs()}catch(e){}
   renderAcct();
-  if(!authOK()){authSeen=true;return}
+  if(!authOK()){authSeen=true;window.__bootReady=true;return}
   const au=fbApp().auth();
   au.getRedirectResult().catch(()=>{});
-  au.onAuthStateChanged(onUser)};
+  au.onAuthStateChanged(onUser);
+  if(window.__pendingLogin){const fn=window.__pendingLogin;window.__pendingLogin=null;try{fn()}catch(e){}}};
 renderAcct();if(window.__libsDone)window.__authBoot();
 const _os=openSettings;openSettings=function(){_os();renderAcct()};
 $('gear2').onclick=openSettings;
@@ -2910,7 +3022,14 @@ function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
   if(BAD.test(t)){toast('Please chat decently');return}
   bubble(t.slice(0,40),ONL?mySeat:3);
   if(ONL){send({t:'chat',x:t.slice(0,60)});try{if(S.uid&&typeof getDb==='function')getDb().ref('gameChats').push({u:S.uid,pid:S.pid||'',n:(S.name||'Player').slice(0,12),o:oppName||'',t:t.slice(0,200),ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}}
-  else if(mode===1){const R=['Thanks','Hehehe','Nice move','Good luck','Bravo','Play fast'];setTimeout(()=>{if(act.length)bubble(R[Math.random()*R.length|0],1)},900+Math.random()*1200)}
+  else if(mode===1){
+    const rep=aiGirlReply(t);
+    setTimeout(()=>{
+      if(!act.length||over)return;
+      bubble(rep.text,1);
+      if(S.sound)talk(rep.text,1.42,1.02,rep.lang);
+    },850+Math.random()*1100);
+  }
   closeChat()}
 function emoSend(i){closeChat();react(EM[i][0],ONL?mySeat:3);SFX[EM[i][2]]();if(ONL)send({t:'emo',i});else botReply()}
 function chatEm(t){$('chEm').innerHTML=EM.slice(t*10,t*10+10).map((x,k)=>'<button data-i="'+(t*10+k)+'" style="font-size:2.1rem;line-height:1;background:none;border:0;padding:6px 0;cursor:pointer">'+(typeof FC==='function'?FC(x[0]):x[0])+'</button>').join('');
@@ -2948,7 +3067,7 @@ after=function(){
   if(undoElig()){rrT=setTimeout(()=>{rrT=null;undoUI();flushRoll()},UNDO_MS);undoUI()}
   else flushRoll();
   _after()};
-const _begin=begin;begin=function(){undoLeft=3;pendRoll=null;sc=[0,0,0,0];bank=[];pq=[];pendX=false;clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;try{$('game').classList.toggle('offline',!ONL);if(!ONL){vcOn=false;vcStream&&vcStream.getTracks().forEach(t=>t.enabled=false);micUI()}undoUI()}catch(e){}return _begin.apply(this,arguments)};
+const _begin=begin;begin=function(){undoLeft=3;pendRoll=null;sc=[0,0,0,0];bank=[];pq=[];pendX=false;clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;try{$('game').classList.toggle('offline',!ONL);$('game').classList.toggle('no-voice',!ONL&&mode!==1&&!FK);if(!ONL){vcOn=false;vcStream&&vcStream.getTracks().forEach(t=>t.enabled=false);micUI()}undoUI()}catch(e){}return _begin.apply(this,arguments)};
 function undoInfo(){
   let d=$('undoP');
   if(!d){d=document.createElement('div');d.id='undoP';
@@ -3031,50 +3150,149 @@ async function micGet(){
   }
   return vcStream;
 }
-/* Auto-request mic permission once after install/first launch (browser/OS shows 1-time Allow prompt) */
-(function(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
-  var KEY='ludo_mic_asked_v1';
-  async function preReqMic(){
-    try{
-      if(localStorage.getItem(KEY))return;
-      if(navigator.permissions&&navigator.permissions.query){
-        try{
-          var st=await navigator.permissions.query({name:'microphone'});
-          if(st.state==='granted'||st.state==='denied'){localStorage.setItem(KEY,'1');return}
-        }catch(e){}
-      }
-      localStorage.setItem(KEY,'1');
-      var s=await navigator.mediaDevices.getUserMedia({audio:true});
-      if(s)s.getTracks().forEach(function(t){t.stop()});
-    }catch(e){}
-  }
-  function armOnce(){
-    var fired=false;
-    function go(){if(fired)return;fired=true;document.removeEventListener('pointerdown',go,true);preReqMic()}
-    document.addEventListener('pointerdown',go,{capture:true,once:true,passive:true});
-    setTimeout(function(){if(!fired&&document.visibilityState==='visible')go()},1800);
-  }
-  if(document.readyState==='complete')armOnce();else window.addEventListener('load',armOnce,{once:true});
-})();
+/* Mic permission sirf tab maangi jati hai jab user game mein mic button dabaye */
+function askMic3D(){
+  return new Promise(resolve=>{
+    let m=$('micAsk3D');
+    if(!m){
+      const st=document.createElement('style');
+      st.textContent='#micAsk3D{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}'
+        +'#micAsk3D .bx{width:min(250px,82vw);background:linear-gradient(180deg,#1a5f4b,#0e3a2d);border:2px solid #7fe6ff88;border-radius:18px;padding:14px 14px 12px;text-align:center;color:#fff;box-shadow:0 14px 32px rgba(0,0,0,.55),inset 0 2px 4px rgba(255,255,255,.22);animation:proModalIn .2s ease}'
+        +'#micAsk3D .tt{font-weight:900;font-size:.95rem;margin-bottom:10px;text-shadow:0 1px 3px #0008}'
+        +'#micAsk3D .row{display:flex;gap:10px;justify-content:center}'
+        +'#micAsk3D .b3{flex:1;border:0;border-radius:11px;padding:8px 10px;font:inherit;font-weight:900;font-size:.86rem;cursor:pointer;color:#fff;transition:transform .12s ease}'
+        +'#micAsk3D .b3:active{transform:translateY(3px)}'
+        +'#micAsk3D .b3.ok{background:linear-gradient(180deg,#4ee06a,#219a3b);box-shadow:0 4px 0 #146624,0 6px 12px #0005}'
+        +'#micAsk3D .b3.no{background:linear-gradient(180deg,#ff6b6b,#c92a2a);box-shadow:0 4px 0 #821616,0 6px 12px #0005}';
+      document.head.appendChild(st);
+      m=document.createElement('div');m.id='micAsk3D';
+      m.innerHTML='<div class="bx"><div class="tt">🎙 Microphone Allow?</div><div class="row"><button type="button" class="b3 ok" id="micOk3D">Allow</button><button type="button" class="b3 no" id="micNo3D">Deny</button></div></div>';
+      document.body.appendChild(m);
+    }
+    m.style.display='flex';
+    const done=v=>{m.style.display='none';resolve(v)};
+    $('micOk3D').onclick=()=>done(true);
+    $('micNo3D').onclick=()=>done(false);
+    m.onclick=e=>{if(e.target===m)done(false)};
+  });
+}
 /* 50 wali bot matching mein bot ki live awaz (sirf jab mic on ho) */
 let fkVT=0;
-const FKV=['Well played!','Hurry up!','Nice move!','Oh no!','Good luck!','Haha!','Wow!','Your turn!','Play fast please'];
+const FKV=[
+  {t:'Acha khel rahe ho yaar, mazza aa raha hai 😊',l:'ur-PK'},
+  {t:'Ab meri baari hai, bach ke rehna 😉',l:'ur-PK'},
+  {t:'Allah kare is baar 6 aa jaye! 🎲',l:'ur-PK'},
+  {t:'Good luck! Dekhte hain kaun jeet ta hai 😊',l:'en-US'},
+  {t:'Uff bada tough match chal raha hai 😅',l:'ur-PK'},
+  {t:'Haha nice move!',l:'en-US'}
+];
+const _botHist=[];
+function _botPick(arr){
+  const avail=arr.filter(x=>!_botHist.includes(x));
+  const pool=avail.length?avail:arr;
+  const ch=pool[Math.random()*pool.length|0];
+  _botHist.push(ch);if(_botHist.length>5)_botHist.shift();
+  return ch;
+}
+function aiGirlReply(msg){
+  const s=String(msg||'').trim(),lo=s.toLowerCase();
+  const meNm=(window.__botPersona&&window.__botPersona.n||'Ayesha').split(' ')[0];
+  const meCt=(window.__botPersona&&window.__botPersona.city)||'Lahore';
+  /* 1. Bengali script */
+  if(/[\u0980-\u09FF]/.test(s)){
+    if(/(কেমন|হ্যালো|হাই|সালাম)/.test(s))return {text:_botPick(['হ্যালো! আমি ভালো আছি, তুমি কেমন আছো? 😊','ভালো আছি গো! খেলা শুরু করি? 😉']),lang:'bn-BD'};
+    if(/(ভালো|দারুণ|সুন্দর|নাইস)/.test(s))return {text:_botPick(['ধন্যবাদ! তুমিও খুব ভালো খেলছো 😊','হাহা থ্যাংকস! এবার দেখো 😉']),lang:'bn-BD'};
+    return {text:_botPick(['দারুণ চাল দিয়েছো! 😊','এবার আমার পালা, সাবধানে থেকো 😉','হাহা মজার খেলা হচ্ছে! 😄']),lang:'bn-BD'};
+  }
+  /* 2. Roman Bangla */
+  if(/\b(kemon|acho|bhalo|valo|khela|darun|dhonnobad|tumi|ami|khobor)\b/i.test(lo)){
+    if(/(kemon|acho|khobor)/.test(lo))return {text:_botPick(['Valo achi! Tumi kemon acho? 😊','Alhamdulillah bhalo, cholo kheli! 😉']),lang:'bn-BD'};
+    return {text:_botPick(['Darun khelcho! 😊','Ebar amar turn, dekhi ki hoy 😉','Haha dhonnobad! 😄']),lang:'bn-BD'};
+  }
+  /* 3. Hindi (Devanagari) */
+  if(/[\u0900-\u097F]/.test(s)){
+    if(/(नमस्ते|कैसे|कैसी|हेलो|हाय)/.test(s))return {text:_botPick(['नमस्ते! मैं बिल्कुल ठीक हूँ, आप कैसे हो? 😊','हाय! चलो मज़ेदार गेम खेलते हैं 😉']),lang:'hi-IN'};
+    if(/(अच्छा|बढ़िया|वाह|शुक्रिया|धन्यवाद)/.test(s))return {text:_botPick(['शुक्रिया! आप भी बहुत अच्छा खेल रहे हो 😊','हाहा थैंक्स! अब मेरी बारी 😉']),lang:'hi-IN'};
+    return {text:_botPick(['वाह, शानदार चाल थी! 😊','अरे वाह, अब मेरी बारी देखो 😉','हाहा बहुत मज़ा आ रहा है! 😄']),lang:'hi-IN'};
+  }
+  /* 4. Arabic vs Urdu (Arabic script) */
+  if(/[\u0600-\u06FF]/.test(s)){
+    const isUr=/[ٹڈڑںےہھگچپژ]/.test(s)||/(کیسے|کیسی|اچھا|کھیل|جیت|گیا|ہو|میں|آپ|شکریہ|چال|نام|کہاں)/.test(s);
+    if(isUr){
+      if(/(سلام|کیسے|کیسی|حال)/.test(s))return {text:_botPick(['وعلیکم السلام! میں بالکل ٹھیک، آپ سنائیں؟ 😊','وعلیکم السلام! الحمدللہ ٹھیک ہوں، چلیں کھیلتے ہیں 😉']),lang:'ur-PK'};
+      if(/(نام|کون|کہاں)/.test(s))return {text:'میرا نام '+meNm+' ہے اور میں '+meCt+' سے ہوں، آپ کہاں سے ہیں؟ 😊',lang:'ur-PK'};
+      return {text:_botPick(['واہ زبردست چال! 😊','ابھی دیکھتے ہیں کون جیتتا ہے 😉','ہاہا مزہ آ رہا ہے کھیلنے میں! 😄']),lang:'ur-PK'};
+    }
+    if(/(سلام|مرحبا|هلا|كيف|اخبار)/.test(s))return {text:_botPick(['أهلاً! وعليكم السلام، أنا بخير كيفك أنت؟ 😊','هلا والله! يلا نلعب سوا 😉']),lang:'ar-SA'};
+    if(/(شكرا|يسلمو|حلو|جميل|ممتاز)/.test(s))return {text:_botPick(['شكراً لك! لعبك حلو ما شاء الله 😊','تسلم! يلا الحين دوري 😉']),lang:'ar-SA'};
+    return {text:_botPick(['حركة حلوة! 😊','يلا نشوف مين بيفوز الحين 😉','هاها لعبة ممتعة والله! 😄']),lang:'ar-SA'};
+  }
+  /* 5. Roman Urdu / Hinglish (Rich Pakistani Girl Persona) */
+  if(/\b(salam|assalam|aoa|kaise|kaisi|kya|haal|theek|acha|yaar|bhai|jaan|khel|jeet|haar|goti|baari|abhi|shukriya|chalo|mera|meri|teri|tum|aap|bohot|bht|zabardast|wah|mazza|oye|sunao|naam|kahan|kidhar|girl|ladki|larki|bot|computer|dost|friend|cute|sweet|maaf|sorry|jaldi|kismat|luck)\b/i.test(lo)){
+    if(/(salam|assalam|aoa)/.test(lo))return {text:_botPick(['Walaikum Assalam! Kaise hain aap? 😊','Walaikum Assalam! Chalein acha sa match lagate hain 😉']),lang:'ur-PK'};
+    if(/(kaise|kaisi|haal|sunao|theek)/.test(lo))return {text:_botPick(['Alhamdulillah bilkul theek hoon, aap sunao? 😊','Main fit hoon yaar, bas Ludo enjoy kar rahi hoon! Aap kaise ho? 😉']),lang:'ur-PK'};
+    if(/(naam|name|kahan|kidhar|city|rehti)/.test(lo))return {text:_botPick(['Mera naam '+meNm+' hai, '+meCt+' se hoon 😊 Aap kahan se ho?','Main '+meNm+' hoon ('+meCt+')! Aap kahan se khel rahe ho? 😉']),lang:'ur-PK'};
+    if(/(bot|computer|fake|asli|girl|ladki|larki)/.test(lo))return {text:_botPick(['Haha main '+meNm+' hoon yaar, computer nahi! 😂','Oye main asli player hoon, shak mat karo 😄','Haha '+meCt+' se live khel rahi hoon, bot kyun samajh rahe ho 😅']),lang:'ur-PK'};
+    if(/(dost|friend|cute|sweet|jaan|love)/.test(lo))return {text:_botPick(['Aww shukriya 😊 Pehle match to jeet ke dikhao 😉','Haha sweet ho aap, chalo game par dhyan do 😄']),lang:'ur-PK'};
+    if(/(sorry|maaf)/.test(lo))return {text:_botPick(['Koi baat nahi yaar, game mein chalta hai 😊','Haha maaf kiya, par main badla zaroor lungi 😉']),lang:'ur-PK'};
+    if(/(jaldi|fast|slow|wait)/.test(lo))return {text:_botPick(['Acha baba chal rahi hoon! 😅','Soch ke chal rahi thi yaar, ye lo roll! 🎲']),lang:'ur-PK'};
+    if(/(eat|haar|jeet|goti|maar|6|six|kismat|luck)/.test(lo))return {text:_botPick(['Haha itni aasani se nahi jeetne dungi 😉','Bach ke rehna, meri goti piche hi aa rahi hai 😄','Aaj kismat mere saath hai lagta hai! 🔥']),lang:'ur-PK'};
+    if(/(shukriya|thanks|zabardast|nice|wah|acha|bht|bohot)/.test(lo))return {text:_botPick(['Shukriya! Aap bhi bohot acha khel rahe ho 😊','Haha thanks yaar! Ab meri baari dekho 😉']),lang:'ur-PK'};
+    return {text:_botPick(['Haha zabardast! 😊','Acha khel rahe ho yaar 😉','Mazza aa raha hai aapke saath khelne mein! 😄','Uff ye move to kamal tha!']),lang:'ur-PK'};
+  }
+  /* 6. English */
+  if(/^(hi|hey|hello|hii|yo|sup|good morning|good evening)/i.test(lo))return {text:_botPick(['Hey! Assalam o Alaikum, good luck 😊','Hi there! Main '+meNm+' hoon, let\'s have a fun match! 😉']),lang:'en-US'};
+  if(/(how are you|how r u|hru|whats up|what's up)/.test(lo))return {text:_botPick(['I\'m doing great, Shukar Alhamdulillah! How about you? 😊','All good here! Loving this Ludo match 😉']),lang:'en-US'};
+  if(/(who are you|your name|where are you from|bot|robot)/.test(lo))return {text:_botPick(['I\'m '+meNm+' from '+meCt+'! Definitely not a bot haha 😄','Haha I\'m '+meNm+', playing live! Where are you from? 😊']),lang:'en-US'};
+  if(/(eat|kill|beat|win|lose|noob)/.test(lo))return {text:_botPick(['Haha try me! Itni jaldi nahi haarungi 😉','Not so fast, watch my next roll! 😄']),lang:'en-US'};
+  if(/(sorry|oops)/.test(lo))return {text:_botPick(['Haha it\'s okay, game hai chalta hai 😊','No worries! My turn now 😉']),lang:'en-US'};
+  if(/(thank|thx|ty|nice|good|bravo|wow)/.test(lo))return {text:_botPick(['Aww thanks! You\'re playing really well too 😊','Hehe thank you! 😉']),lang:'en-US'};
+  if(/(fast|hurry|quick)/.test(lo))return {text:_botPick(['Playing right now! 😅','On it, watch this roll! 😉']),lang:'en-US'};
+  return {text:_botPick(['Hehe nice move! 😊','Ooh that was close! 😉','Acha khel rahe ho!','Haha let\'s see what I roll next!']),lang:'en-US'};
+}
+let _botReactAt=0;
+function botReactEvent(ev,p){
+  if(mode!==1||over)return;
+  const now=Date.now();if(now-_botReactAt<3200)return;
+  _botReactAt=now;
+  const M={
+    six:['Yaaas! 6 aa gaya 🔥','Haha 6! Bach ke rehna 😉','Shukar 6 aaya! 🎲'],
+    botCap:['Oops sorry! Goti gayi 😅','Haha pakar li aapki goti! 😂','Bura na manna yaar, game hai 😉'],
+    userCap:['Hayee meri goti maar di 😭','Acha ji?! Ab dekhna badla lungi 😤','Uff! Bohat bura kiya 😢'],
+    home:['Woohoo! Ghar pohanch gayi 🎉','Shukar hai ek goti to safe hui 😊'],
+    win:['Yayy! Jeet gayi main, GG yaar! 🏆'],
+    lose:['Acha khele aap, next match mein dekhungi 😉']
+  };
+  const arr=M[ev];if(!arr)return;
+  const txt=_botPick(arr);
+  setTimeout(()=>{
+    if(!act.length)return;
+    bubble(txt,p||1);
+    if(ev==='botCap')react('😂',p||1);
+    else if(ev==='userCap')react('😭',p||1);
+    else if(ev==='home'||ev==='win')react('🥳',p||1);
+    if(S.sound&&vcOn)talk(txt,1.42,1.02,'ur-PK');
+  },450+Math.random()*550);
+}
 function fkVoiceStop(){clearTimeout(fkVT);fkVT=0}
 function fkVoiceTick(){
   fkVoiceStop();
   if(!vcOn||!botVoiceOK())return;
-  const t=FKV[Math.random()*FKV.length|0];
-  try{talk(t,1.5,1.05);bubble(t,1)}catch(e){}
-  fkVT=setTimeout(fkVoiceTick,9000+Math.random()*9000)}
-const botVoiceOK=()=>false; /* bot ke saath voice band, sirf asli players */
+  const x=FKV[Math.random()*FKV.length|0];
+  try{talk(x.t,1.4,1.02,x.l);bubble(x.t,1)}catch(e){}
+  fkVT=setTimeout(fkVoiceTick,12000+Math.random()*9000)}
+const botVoiceOK=()=>mode===1||!!FK;
 $('bmic').onclick=async()=>{
   const botV=botVoiceOK();
-  if(!botV&&(!ONL||!started)){toast('Voice sirf asli players ke saath online game mein chalti hai');return}
+  if(!botV&&(!ONL||!started)){toast('Voice sirf online ya live player match mein chalti hai');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Is browser mein mic nahi chalta');return}
   /* Unlock AudioContext & remote audio element synchronously inside tap */
   try{vcCtxGet();ensureAudioEl().play().catch(()=>{})}catch(e){}
   if(vcOn){vcOn=false;vcStream&&vcStream.getTracks().forEach(t=>t.enabled=false);fkVoiceStop();micUI();toast('🔇 Mic band');return}
+  if(!vcStream||!vcStream.getAudioTracks().some(t=>t.readyState==='live')){
+    const ok=await askMic3D();
+    if(!ok){toast('🔇 Mic deny kar diya');return}
+  }
   try{await micGet()}
   catch(e){toast(e&&e.name==='NotFoundError'?'Mic nahi mila':'Mic allow nahi ho saka (mobile app/browser mein Microphone permission check karein)');return}
   vcStream.getTracks().forEach(t=>t.enabled=true);vcOn=true;micUI();toast('🎙 Mic on');
@@ -3131,7 +3349,7 @@ function vcAuto(){
 let shTab='c',shOrders=[];
 function needLogin(){
   if(fUser)return false;
-  if(authOK()){$('lgo').style.display='flex'}else toast('Login abhi set nahi hua');
+  if(authOK()||!window.__libsDone){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}else toast('Login abhi set nahi hua');
   return true}
 function openShop(t){if(needLogin())return;shTab=(t==='g')?'g':'c';{const tb=document.querySelector('#shp .tabs');if(tb)tb.style.display=t?'none':'flex'}renderShop();$('shp').style.display='flex';loadPacks(()=>{if($('shp').style.display==='flex'&&shTab!=='o')renderShop()})}
 $('cart').onclick=()=>openShop();$("plC").onclick=()=>openShop('c');$("plG").onclick=()=>openShop("g");$('shx').onclick=()=>$('shp').style.display='none';
@@ -3210,9 +3428,9 @@ function renderOwner(){
       '<h3 style="color:#d6fff0;margin:14px 0 8px">Purane orders</h3>'+done.map(o=>ordHtml(o,true)).join('');
     b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>{x.disabled=true;ordAct(x.dataset.a,x.dataset.u,x.dataset.o)})}
   else if(owTab==='g'){
-    b.innerHTML='<div class="ofm"><b>Player ID par coins / diamonds do</b><input id="ogId" inputmode="numeric" placeholder="Player ID (jaise 100001)"><button class="gb" id="ogFind" style="flex:none">🔍 Dhoondo</button><div id="ogInfo" style="min-height:1.3em"></div>'+
-      '<input id="ogC" inputmode="numeric" placeholder="Coins (minus likhein to kam honge)"><input id="ogG" inputmode="numeric" placeholder="Diamonds"><div style="display:flex;gap:8px"><button class="gb y" id="ogSend" style="flex:1">🎁 Do (+)</button><button class="gb" id="ogTake" style="flex:1">➖ Kam karo</button></div><button class="gb y" id="ogBan" style="flex:none">🚫 Ban / ✅ Unban</button></div>';
-    $('ogFind').onclick=ogFind;$('ogSend').onclick=()=>ogSend(1);$('ogTake').onclick=()=>ogSend(-1);$('ogBan').onclick=ogBan}
+    b.innerHTML='<div class="ofm"><b>Player ID par Coins / Diamonds / Level do</b><input id="ogId" inputmode="numeric" placeholder="Player ID (jaise 100001)"><button class="gb" id="ogFind" style="flex:none">🔍 Dhoondo</button><div id="ogInfo" style="min-height:1.3em"></div>'+
+      '<input id="ogC" inputmode="numeric" placeholder="Coins"><input id="ogG" inputmode="numeric" placeholder="Diamonds"><input id="ogLv" inputmode="numeric" placeholder="Level barhayein (jaise 10) — ya Set karne ke liye =50 likhein"><div style="display:flex;gap:8px"><button class="gb y" id="ogSend" style="flex:1">🎁 Do / Barhao (+)</button><button class="gb" id="ogTake" style="flex:1">➖ Kam karo</button></div><button class="gb" id="ogLvSet" style="background:#1c6d8a;color:#fff">⭐ Sirf Level Set / Barhao</button><button class="gb y" id="ogBan" style="flex:none">🚫 Ban / ✅ Unban</button></div>';
+    $('ogFind').onclick=ogFind;$('ogSend').onclick=()=>ogSend(1);$('ogTake').onclick=()=>ogSend(-1);$('ogLvSet').onclick=()=>ogLevelOnly();$('ogBan').onclick=ogBan}
   else if(owTab==='m'){
     b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
     if(window.owMRef)owMRef.off();
@@ -3348,10 +3566,11 @@ function renderOwner(){
             '<div><span>🌍 Country</span><b>'+(u.country?esc(u.country):'Nahi diya')+'</b></div>'+
             '<div class="pcwide"><span>🛡️ Account Status</span><b>'+(bs[u._u]?'🚫 Banned':'✅ Active')+'</b></div>'+
           '</div>'+
-          '<div class="acts" style="flex-basis:100%;flex-wrap:wrap"><button class="gb" data-id="'+esc(u.pid||'')+'">🎁 Coins/Diamonds Do</button><button class="gb y" data-b="'+(bs[u._u]?'un':'ban')+'" data-u="'+esc(u._u)+'">'+(bs[u._u]?'✅ Unban':'🚫 Ban')+'</button>'+(u.email?'<button class="gb" data-rst="'+esc(u.email)+'" style="flex:1;min-width:140px">🔑 Auto Reset Bhejein</button><button class="gb y" data-gm="'+esc(u.email)+'" data-nm="'+esc(u.name||'Player')+'" data-pid="'+esc(u.pid||'-')+'" style="flex:1;min-width:130px">✉️ Gmail se Bhejein</button><div id="rstSt" style="flex-basis:100%;font-size:.78rem;color:#0a5c3a;font-weight:700;text-align:center"></div>':'')+'</div></div>';
+          '<div class="acts" style="flex-basis:100%;flex-wrap:wrap"><button class="gb" data-id="'+esc(u.pid||'')+'">🎁 Coins/Diamonds/Lv Do</button><button class="gb" data-lvup="'+esc(u._u)+'" data-cur="'+(u.lv||1)+'" style="background:#1c6d8a;color:#fff">⭐ Level Barhayein</button><button class="gb y" data-b="'+(bs[u._u]?'un':'ban')+'" data-u="'+esc(u._u)+'">'+(bs[u._u]?'✅ Unban':'🚫 Ban')+'</button>'+(u.email?'<button class="gb" data-rst="'+esc(u.email)+'" style="flex:1;min-width:140px">🔑 Auto Reset Bhejein</button><button class="gb y" data-gm="'+esc(u.email)+'" data-nm="'+esc(u.name||'Player')+'" data-pid="'+esc(u.pid||'-')+'" style="flex:1;min-width:130px">✉️ Gmail se Bhejein</button><div id="rstSt" style="flex-basis:100%;font-size:.78rem;color:#0a5c3a;font-weight:700;text-align:center"></div>':'')+'</div></div>';
         $('pcd').querySelectorAll('.pccpy').forEach(btn=>btn.onclick=()=>{try{navigator.clipboard.writeText(btn.dataset.cp||'')}catch(e){}toast(btn.dataset.msg||'Copy ho gaya')});
         $('pcClose').onclick=()=>{$('pcd').innerHTML='';b.querySelectorAll('.pcc.sel').forEach(e=>e.classList.remove('sel'))};
         $('pcd').querySelectorAll('button[data-id]').forEach(x=>x.onclick=()=>{owTab='g';renderOwner();$('ogId').value=x.dataset.id;ogFind()});
+        $('pcd').querySelectorAll('button[data-lvup]').forEach(x=>x.onclick=()=>{const cur=parseInt(x.dataset.cur||'1',10)||1;const ans=prompt('Kitna level barhana hai? (Naya total level likhein ya + se barhayein, jaise +10 ya 50)\nMojooda Level: '+cur,'+1');if(!ans)return;const s=ans.trim();const p=s.startsWith('+')?levelUpdate(x.dataset.lvup,s.slice(1),1):levelUpdate(x.dataset.lvup,'='+s,1);p.then(()=>{toast('⭐ Level update ho gaya');renderOwner()}).catch(()=>toast('Permission nahi'))});
         $('pcd').querySelectorAll('button[data-b]').forEach(x=>x.onclick=()=>{if(!confirm(x.dataset.b==='ban'?'Ban karein?':'Unban karein?'))return;x.disabled=true;setBan(x.dataset.u,x.dataset.b==='ban').then(()=>{toast(x.dataset.b==='ban'?'🚫 Ban ho gaya':'✅ Unban ho gaya');renderOwner()}).catch(()=>toast('Error'))});
         $('pcd').querySelectorAll('button[data-rst]').forEach(x=>x.onclick=()=>{
           const em=x.dataset.rst,st=$('rstSt');if(!em)return;
@@ -3408,16 +3627,29 @@ async function ogFind(){
     if(!uid){$('ogInfo').textContent='❌ Ye ID nahi mili';return}
     const u=(await db.ref('users/'+uid).once('value')).val()||{};ogUid=uid;
     ogBanned=!!(await db.ref('bans/'+uid).once('value')).val();
-    $('ogInfo').innerHTML='✅ <b>'+esc(u.name||'Player')+'</b> • 🪙 '+fmtN(u.coins)+' • 💎 '+fmtN(u.gems)+(ogBanned?' • <b style="color:#ff8080">🚫 BANNED</b>':'');
+    $('ogInfo').innerHTML='✅ <b>'+esc(u.name||'Player')+'</b> • ⭐ Lv.'+Math.max(1,+u.lv||1)+' • 🪙 '+fmtN(u.coins)+' • 💎 '+fmtN(u.gems)+(ogBanned?' • <b style="color:#ff8080">🚫 BANNED</b>':'');
     $('ogBan').textContent=ogBanned?'✅ Unban karo':'🚫 Ban karo'}
   catch(e){$('ogInfo').textContent='❌ Error'}}
 function walletAdd(uid,k,n){return n?getDb().ref('users/'+uid+'/'+k).transaction(x=>Math.max(0,(+x||0)+n)):Promise.resolve()}
+function levelUpdate(uid,raw,sg){
+  const s=String(raw||'').trim();if(!s)return Promise.resolve(false);
+  if(s.startsWith('=')){const val=Math.max(1,Math.floor(+s.slice(1)||1));return getDb().ref('users/'+uid+'/lv').set(val).then(()=>true)}
+  const n=Math.abs(parseInt(s,10)||0)*(sg||1);if(!n)return Promise.resolve(false);
+  return getDb().ref('users/'+uid+'/lv').transaction(x=>Math.max(1,Math.floor((+x||1)+n))).then(()=>true);
+}
+function ogLevelOnly(){
+  if(!ogUid){toast('Pehle ID dhoondein');return}
+  const raw=$('ogLv')?$('ogLv').value.trim():'';
+  if(!raw){toast('Level likhein (jaise 10 ya =50)');return}
+  levelUpdate(ogUid,raw,1).then(ok=>{if(ok){toast('⭐ Level update ho gaya');$('ogLv').value='';ogFind()}}).catch(()=>toast('Permission nahi'));
+}
 function ogSend(sg){
   if(!ogUid){toast('Pehle ID dhoondein');return}
   const c=Math.abs(parseInt($('ogC').value,10)||0)*sg,g=Math.abs(parseInt($('ogG').value,10)||0)*sg;
-  if(!c&&!g){toast('Coins ya diamonds likhein');return}
+  const lvRaw=$('ogLv')?$('ogLv').value.trim():'';
+  if(!c&&!g&&!lvRaw){toast('Coins, diamonds ya level likhein');return}
   if(Math.abs(c)>1e9||Math.abs(g)>1e7){toast('Raqam bohat bari hai');return}
-  Promise.all([walletAdd(ogUid,'coins',c),walletAdd(ogUid,'gems',g)]).then(()=>{toast(sg>0?'✅ Bhej diya':'✅ Kam kar diya');$('ogC').value='';$('ogG').value='';ogFind()}).catch(()=>toast('Permission nahi'))}
+  Promise.all([walletAdd(ogUid,'coins',c),walletAdd(ogUid,'gems',g),levelUpdate(ogUid,lvRaw,sg)]).then(()=>{toast(sg>0?'✅ Bhej / Barha diya':'✅ Kam kar diya');$('ogC').value='';$('ogG').value='';if($('ogLv'))$('ogLv').value='';ogFind()}).catch(()=>toast('Permission nahi'))}
 function setBan(uid,on){
   const r=getDb().ref('bans/'+uid);
   return (on?r.set({ts:Date.now()}):r.remove())}
@@ -4140,12 +4372,13 @@ walk(document.body);draw();
 
   /* 5-second Auto-Play (dice + token auto move + tap AUTO/avatar to disable) */
   (function(){
-    var AUTO_MS=5000;
+    var AUTO_MS=10000;
     var ROBOT_SVG='<svg viewBox="0 0 64 64" width="100%" height="100%" style="display:block"><circle cx="32" cy="32" r="30" fill="#232c3d"/><rect x="16" y="20" width="32" height="26" rx="7" fill="#c8d4e3" stroke="#7d8ea3" stroke-width="2.5"/><rect x="30" y="11" width="4" height="9" fill="#9fb0c7"/><circle cx="32" cy="10" r="4" fill="#ffd22a"/><circle cx="24" cy="31" r="4" fill="#1e90ff"/><circle cx="40" cy="31" r="4" fill="#1e90ff"/><rect x="23" y="39" width="18" height="3.5" rx="1.7" fill="#46556b"/></svg>';
     var banT=0,autoT=0,autoKey='';
     window.__myAuto=false;
     function getBan(){return document.getElementById('autoBan')}
     document.addEventListener('click',function(e){if(e.target&&e.target.id==='autoBanX'){var b=getBan();if(b)b.classList.remove('show')}});
+    document.addEventListener('pointerdown',function(){if(window.__myAuto&&$('game')&&$('game').style.display!=='none')setAuto(false,true)},true);
     function isMyTurn(){
       if(over||$('game').style.display==='none')return false;
       if(!human.includes(cur))return false;
@@ -4861,6 +5094,7 @@ var setupEl=document.getElementById('setup');
 var botCard=document.querySelector('#setup .tl.big[data-m="1"]');
 var cv=document.getElementById('botCv');
 if(!setupEl||!cv)return;
+return;
 
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function lerp(a,b,t){return a+(b-a)*t}
@@ -6534,6 +6768,126 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
   }catch(e){}
 })();
 </script>
+
+<style id="proBoardAnimCss">
+/* Pro 60fps Gaming Board Animations & Smooth Turn Pass-Out */
+#game .pl{transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,opacity .25s ease,filter .25s ease;will-change:transform,opacity}
+#game .pl:not(.on){opacity:.78;transform:scale(.96)}
+#game .pl.on{opacity:1;transform:scale(1.03);box-shadow:0 0 0 2px #ffd84d99,0 8px 22px rgba(0,0,0,.45)!important}
+#game .pl.on .av{box-shadow:0 0 0 2.5px #ffd84d,0 0 14px #ffd84d88;animation:avTurnPulse 1.4s ease-in-out infinite}
+@keyframes avTurnPulse{0%,100%{box-shadow:0 0 0 2px #ffd84d,0 0 10px #ffd84d66}50%{box-shadow:0 0 0 3.5px #fff2a6,0 0 18px #ffd84dcc}}
+#game .pl.turn-in{animation:plTurnIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes plTurnIn{0%{transform:scale(.94)}55%{transform:scale(1.06)}100%{transform:scale(1.03)}}
+
+#game .dice{transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .22s ease,filter .22s ease;will-change:transform,opacity}
+#game .dice.pass-in{animation:dicePassIn .34s cubic-bezier(.22,1,.36,1)}
+@keyframes dicePassIn{0%{transform:scale(.62) translateY(8px);opacity:.25}65%{transform:scale(1.1) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
+#game .dice.ready{filter:drop-shadow(0 0 10px rgba(255,220,90,.85));animation:diceReadyBob 1.15s ease-in-out infinite}
+@keyframes diceReadyBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.06)}}
+#game .dice.land{animation:diceLandPop .28s cubic-bezier(.22,1,.36,1)}
+@keyframes diceLandPop{0%{transform:scale(1.22)}60%{transform:scale(.94)}100%{transform:scale(1)}}
+
+#bd .tk{transition:transform .14s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
+#bd .tk.hl{animation:tkReadyHop .85s ease-in-out infinite}
+@keyframes tkReadyHop{0%,100%{filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 4px #fff8)}50%{filter:drop-shadow(0 5px 6px #000c) drop-shadow(0 0 9px #ffe46b)}}
+#game .frame.hit-shake{animation:bdHitShake .32s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bdHitShake{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(-3px,2px,0)}50%{transform:translate3d(3px,-2px,0)}75%{transform:translate3d(-2px,1px,0)}}
+
+#game .pl .turnBar{position:absolute;left:8px;right:8px;bottom:2px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;transition:opacity .2s ease;pointer-events:none}
+#game .pl.on .turnBar{opacity:1}
+#game .pl .turnBar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#6bff9e,#ffd84d,#ff6b6b);transform-origin:left center;transform:scaleX(1)}
+</style>
+<script id="proBoardAnimJs">
+(function(){
+  var lastCur=-1,turnRaf=0,turnT0=0,TURN_MS=10000;
+  function getBar(p){
+    var pn=document.getElementById('pl'+p);
+    if(!pn)return null;
+    if(getComputedStyle(pn).position==='static')pn.style.position='relative';
+    var tb=pn.querySelector('.turnBar');
+    if(!tb){
+      tb=document.createElement('div');
+      tb.className='turnBar';
+      tb.innerHTML='<i></i>';
+      pn.appendChild(tb);
+    }
+    return tb.firstElementChild;
+  }
+  function stopTurnBar(){
+    if(turnRaf){cancelAnimationFrame(turnRaf);turnRaf=0}
+    for(var p=0;p<4;p++){var b=getBar(p);if(b)b.style.transform='scaleX(0)'}
+  }
+  function startTurnBar(p){
+    stopTurnBar();
+    turnT0=performance.now();
+    var bar=getBar(p);
+    if(!bar)return;
+    function tick(now){
+      var g=document.getElementById('game');
+      if(!g||g.style.display==='none'){stopTurnBar();return}
+      var pct=Math.max(0,1-(now-turnT0)/TURN_MS);
+      bar.style.transform='scaleX('+pct.toFixed(3)+')';
+      if(pct>0)turnRaf=requestAnimationFrame(tick);
+    }
+    turnRaf=requestAnimationFrame(tick);
+  }
+  function triggerPassAnim(newCur){
+    var pn=document.getElementById('pl'+newCur),d=document.getElementById('d'+newCur);
+    if(pn){pn.classList.remove('turn-in');void pn.offsetWidth;pn.classList.add('turn-in')}
+    if(d){d.classList.remove('pass-in');void d.offsetWidth;d.classList.add('pass-in')}
+    startTurnBar(newCur);
+  }
+  var gm=document.getElementById('game');
+  if(gm&&typeof MutationObserver!=='undefined'){
+    var obs=new MutationObserver(function(){
+      if(gm.style.display==='none'){lastCur=-1;stopTurnBar();return}
+      for(var p=0;p<4;p++){
+        var pn=document.getElementById('pl'+p);
+        if(pn&&pn.classList.contains('on')){
+          if(lastCur!==p){lastCur=p;triggerPassAnim(p)}
+          break;
+        }
+      }
+    });
+    obs.observe(gm,{subtree:true,attributes:true,attributeFilter:['class','style']});
+  }
+  window.__boardHitShake=function(){
+    var fr=document.querySelector('#game .frame');
+    if(!fr)return;
+    fr.classList.remove('hit-shake');void fr.offsetWidth;fr.classList.add('hit-shake');
+  };
+})();
+</script>
+
+
+<style id="botBtnAnimCss">
+#setup .tl.big[data-m="1"]{position:relative;flex-direction:column!important;gap:8px!important;transform-style:preserve-3d;will-change:transform;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,filter .22s ease}
+#setup .tl.big[data-m="1"]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,245,160,.55),rgba(255,180,60,.22) 55%,transparent 75%);transition:opacity .28s ease}
+#setup .tl.big[data-m="1"].bot-press{transform:perspective(600px) rotateX(9deg) translateY(4px) scale(.965)!important;box-shadow:0 2px 0 #0006,0 0 22px #ffd84daa,inset 0 2px 6px #ffffff88!important;filter:brightness(1.12)!important}
+#setup .tl.big[data-m="1"].bot-press::after{opacity:1}
+#setup .tl.big[data-m="1"] .botDiceWrap{display:flex;align-items:center;justify-content:center;gap:10px;height:52px}
+#setup .tl.big[data-m="1"] .bdice{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#ffffff,#e6ecf5);box-shadow:0 5px 0 #b8c2d1,0 8px 14px rgba(0,0,0,.35);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:2px;place-items:center;animation:botDiceBob 2.4s ease-in-out infinite}
+#setup .tl.big[data-m="1"] .bdice.d2{animation-delay:.4s;background:linear-gradient(145deg,#fff8d6,#ffe066);box-shadow:0 5px 0 #c99714,0 8px 14px rgba(0,0,0,.35)}
+#setup .tl.big[data-m="1"] .bdice i{width:6px;height:6px;border-radius:50%;background:#1e293b;display:block}
+#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(1){grid-area:1/1}#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(2){grid-area:1/3}#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(3){grid-area:2/1}#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(4){grid-area:2/3}#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(5){grid-area:3/1}#setup .tl.big[data-m="1"] .bdice.d1 i:nth-child(6){grid-area:3/3}
+#setup .tl.big[data-m="1"] .bdice.d2 i:nth-child(1){grid-area:1/1}#setup .tl.big[data-m="1"] .bdice.d2 i:nth-child(2){grid-area:1/3}#setup .tl.big[data-m="1"] .bdice.d2 i:nth-child(3){grid-area:3/1}#setup .tl.big[data-m="1"] .bdice.d2 i:nth-child(4){grid-area:3/3}
+#setup .tl.big[data-m="1"] .botLbl{font-size:15px!important;line-height:1.1!important;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45);letter-spacing:.2px}
+@keyframes botDiceBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+</style>
+<script id="botBtnAnimJs">
+(function(){
+  var btn=document.querySelector('#setup .tl.big[data-m="1"]');
+  if(!btn)return;
+  var tm=0;
+  function press(){
+    btn.classList.add('bot-press');
+    clearTimeout(tm);
+    tm=setTimeout(function(){btn.classList.remove('bot-press')},260);
+  }
+  btn.addEventListener('pointerdown',press,{passive:true});
+})();
+</script>
+
 <script id="noZoomJs">
 (function(){
   ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});

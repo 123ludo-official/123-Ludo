@@ -64,7 +64,7 @@ svg{display:block;width:100%;height:auto;border-radius:10px;touch-action:manipul
 .hm{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .tb{display:flex;align-items:center;gap:8px}
 .lv{position:relative;width:46px;height:46px;border-radius:50%;background:#ffd98a;border:3px solid #fff;display:grid;place-items:center;font-size:1.5rem;flex:none}
-.lv small{position:absolute;bottom:-6px;right:-6px;background:#d33;color:#fff;border-radius:9px;padding:0 6px;font-size:.7rem;font-weight:800}
+.lv small{position:absolute;bottom:-8px;right:-7px;width:28px;height:28px;background:transparent;padding:0;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}.pfbd{background:transparent!important;width:30px!important;height:30px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}.pfav{position:relative}.pfav .pfbd-av{position:absolute;bottom:-8px;right:-6px;width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .cp{flex:1;background:#0006;border-radius:20px;padding:6px 6px 6px 10px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:6px}.cpl{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:linear-gradient(#ffe26a,#f0a020);color:#5a3a00;font:900 1.2rem/1 sans-serif;padding:0;cursor:pointer;box-shadow:0 2px 0 #9a6410}
 .ib{width:38px;height:38px;flex:none;border-radius:50%;border:0;background:#0006;color:#fff;font-size:1.15rem;cursor:pointer}
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -606,8 +606,15 @@ html #game .frame{background:linear-gradient(rgba(60,28,6,.38),rgba(60,28,6,.38)
 /* === Board shake fix: status text line has a fixed height so layout never shifts when the dice rolls === */
 html #game #msg{height:16px;min-height:16px!important;line-height:16px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 html #game .frame{will-change:transform;backface-visibility:hidden;width:min(calc(100% + 10px),calc(100svh - 255px))!important;border-radius:14px!important}
-.fire{display:inline-block;animation:fireF .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ff7a00)}
-@keyframes fireF{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.25) translateY(-2px) rotate(6deg)}}
+.fire{display:inline-block;transform-origin:50% 85%;animation:fireF .85s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #ff7a00)}
+@keyframes fireF{0%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14) translateY(-1px) rotate(2deg)}100%{transform:scale(1.2) translateY(-2px) rotate(-2deg)}}
+.hot-flm{position:absolute;top:-13px;right:-4px;width:33px;height:29px;pointer-events:none;z-index:4;transform-origin:50% 88%;animation:hotFlameWrap 1.15s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px rgba(255,115,0,.85))}
+.hot-flm svg{width:100%;height:100%;display:block;overflow:visible}
+.hot-flm .hf-out{transform-origin:22px 34px;animation:hotFlameOut .9s ease-in-out infinite alternate}
+.hot-flm .hf-in{transform-origin:22px 33px;animation:hotFlameIn .65s ease-in-out infinite alternate}
+@keyframes hotFlameWrap{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-1.5px) scale(1.06)}}
+@keyframes hotFlameOut{0%{transform:scaleX(1) scaleY(1) skewX(-2deg)}50%{transform:scaleX(1.04) scaleY(1.07) skewX(2deg)}100%{transform:scaleX(.97) scaleY(1.1) skewX(-1deg)}}
+@keyframes hotFlameIn{0%{transform:scale(.95,.95)}100%{transform:scale(1.06,1.12)}}
 #hfire{background:linear-gradient(#ff9a3c,#e2441b)!important;color:#fff!important;flex:none;font-size:.78rem!important;padding:4px 8px!important;min-width:0!important;white-space:nowrap}
 #hud #gearG{flex:none!important}
 </style>
@@ -619,7 +626,7 @@ html #game .frame{will-change:transform;backface-visibility:hidden;width:min(cal
 /* top bar */
 #setup .tb{height:calc(var(--u)*150);padding:0 calc(var(--u)*22)!important;gap:calc(var(--u)*14)!important;justify-content:space-between;background:linear-gradient(#0a4a3799,#0a4a3744);border-bottom:calc(var(--u)*4) solid #ffffff14;box-sizing:border-box}
 #setup .lv{width:calc(var(--u)*130)!important;height:calc(var(--u)*130)!important;border:calc(var(--u)*8) solid #3fd9a0!important;background:#1b4d3e!important;font-size:calc(var(--u)*80)!important}
-#setup .lv small{font-size:calc(var(--u)*34)!important;padding:0 calc(var(--u)*12)!important;bottom:calc(var(--u)*-8)!important;right:calc(var(--u)*-14)!important;border:calc(var(--u)*3) solid #f5c542;background:#8a2a7a!important;border-radius:calc(var(--u)*14)!important}
+#setup .lv small{width:calc(var(--u)*66)!important;height:calc(var(--u)*66)!important;padding:0!important;bottom:calc(var(--u)*-10)!important;right:calc(var(--u)*-10)!important;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))!important;display:block!important;pointer-events:none}
 #setup .tb .cp{flex:none!important;width:calc(var(--u)*262)!important;height:calc(var(--u)*62)!important;margin-left:calc(var(--u)*34)!important;padding:0 calc(var(--u)*4) 0 calc(var(--u)*66)!important;border-radius:calc(var(--u)*40)!important;background:#0a3a2caa!important;box-sizing:border-box}
 #setup .tb .cp .ic3{width:calc(var(--u)*92)!important;height:calc(var(--u)*92)!important;left:calc(var(--u)*-34)!important}
 #setup .tb .cp b{font-size:calc(var(--u)*40)!important}
@@ -1139,7 +1146,7 @@ button:active{transform:scale(.96)}
   <div class="dtfoot"><button class="gb" id="dtAll">Complete All<br>🪙 <b id="dtAllN"></b></button><button class="gb y" id="dtUp">🎬 Upgrade Chests<small id="dtUpS"></small></button></div></div>
  <p class="dtnote">Ad dekhne ke baad reward milne mein thoda delay ho sakta hai.</p>
 </div></div>
-<div class="ov" id="adm2" style="z-index:9"><div class="adc">
+<div class="ov" id="adm2" style="z-index:9999"><div class="adc">
  <div class="adh"><span>📺 Ad</span><button class="spx" id="adX" aria-label="Band">✖</button></div>
  <div id="adBody"></div>
  <div class="adbar"><i id="adBar"></i></div><div id="adTxt"></div>
@@ -1180,7 +1187,7 @@ button:active{transform:scale(.96)}
 <div id="msu"><button class="ib x" id="mx" aria-label="Band">✖</button>
  <div class="mt"><button class="mtb on" data-p="1">1 ON 1</button></div>
  <div class="pnl" id="opp"><div class="ph">Samne wala</div><div class="seg"><button class="sg" data-o="1">Bot</button><button class="sg" data-o="2">Dost (ek phone)</button></div></div>
- <div class="pnl"><div class="ph">Select Mode</div><div class="seg4"><button class="sg" data-v="classic">Classic</button><button class="sg" data-v="arrow">Arrow <span class="fire">🔥</span></button><button class="sg" data-v="quick">Quick</button><button class="sg" data-v="master">Master</button></div></div>
+ <div class="pnl"><div class="ph" style="display:flex;align-items:center;justify-content:center;gap:8px">Select Mode <button type="button" id="modeRulesBtn" aria-label="Rules" style="width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.15);color:#fff;font-weight:900;font-size:.78rem;line-height:1;cursor:pointer;display:inline-grid;place-items:center">?</button></div><div class="seg4"><button class="sg" data-v="classic">Classic</button><button class="sg" data-v="arrow" style="position:relative;overflow:visible">Arrow<span class="hot-flm" aria-hidden="true"><svg viewBox="0 0 44 38"><defs><linearGradient id="hfO" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff2e00"/><stop offset="55%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#ffe14d"/></linearGradient><linearGradient id="hfI" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff9900"/><stop offset="100%" stop-color="#fff8a8"/></linearGradient></defs><path class="hf-out" d="M22,2 C26,9 32,12 31,20 C34,17 36,14 36,14 C39,20 38,31 28,35 C25,36 19,36 16,35 C7,31 5,21 10,13 C11,16 13,18 14,18 C13,11 18,6 22,2 Z" fill="url(#hfO)" stroke="#7a1a00" stroke-width="1.4" stroke-linejoin="round"/><path class="hf-in" d="M22,12 C25,17 28,21 27,27 C27,31 24,33 22,33 C19,33 16,30 17,25 C17,20 20,16 22,12 Z" fill="url(#hfI)" opacity=".92"/><text x="22" y="29" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="11.5" fill="#fff" stroke="#7a1800" stroke-width="2.4" paint-order="stroke">HOT</text></svg></span></button><button class="sg" data-v="quick">Quick</button><button class="sg" data-v="master">Master</button></div></div>
  
  <div class="pnl" id="stk"><div class="st2"><button class="ib" id="sm" aria-label="Kam">−</button><b>🪙 <span id="sv">100</span></b><button class="ib" id="sp" aria-label="Zyada">+</button></div><p id="sh"></p></div>
  <button class="b go" id="go">Start</button></div>
@@ -1548,7 +1555,19 @@ function drawBoard(){
   if(variant==='arrow'){
  const AC=['#1c8f3f','#d99a08','#1f6fd0','#d33a2c'];
  for(let k=0;k<4;k++){const a=AC[[1,2,3,0][k]];
-  s+=`<g transform="rotate(${90*k} 7.5 7.5)" pointer-events="none"><g fill="none" stroke="${a}" stroke-width=".07" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5,1.22 V.7 C6.5,.2 7.5,.2 7.5,.7 V1.02"/><path d="M6.36,1.62 L6.5,1.48 L6.64,1.62 M6.36,1.42 L6.5,1.28 L6.64,1.42"/></g><polygon points="7.36,1.0 7.64,1.0 7.5,1.32" fill="${a}"/><g transform="translate(5.5 6.5) rotate(-45)" fill="none" stroke="#555" stroke-width=".06" stroke-linecap="round" stroke-linejoin="round"><path d="M-.15,0 H1.41"/><path d="M-.12,-.12 L.02,0 L-.12,.12 M.06,-.12 L.2,0 L.06,.12"/><path d="M1.2,-.15 L1.41,0 L1.2,.15"/></g></g>`}
+  s+=`<g transform="rotate(${90*k} 7.5 7.5)" pointer-events="none">
+   <rect x="6.08" y="1.08" width=".84" height=".84" rx=".16" fill="#ffd54f" fill-opacity=".25" stroke="${a}" stroke-width=".055" stroke-opacity=".78"/>
+   <g fill="none" stroke="${a}" stroke-width=".085" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5,1.34 V.62 C6.5,.28 8.5,.28 8.5,.62 V1.14"/>
+    <path d="M6.34,1.66 L6.5,1.5 L6.66,1.66 M6.34,1.44 L6.5,1.28 L6.66,1.44"/>
+   </g>
+   <polygon points="8.32,1.12 8.68,1.12 8.5,1.46" fill="${a}"/>
+   <g fill="none" stroke="#374151" stroke-width=".075" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.38,6.62 L6.52,5.48"/>
+    <path d="M5.28,6.46 L5.42,6.58 L5.54,6.72 M5.44,6.30 L5.58,6.42 L5.70,6.56"/>
+   </g>
+   <polygon points="6.35,5.42 6.65,5.35 6.58,5.65" fill="#374151"/>
+  </g>`}
 }
   s+='</g>';
   for(let p=0;p<4;p++)s+=`<text id="lk${p}" x="${HOME[p][0][0]+.5}" y="${HOME[p][0][1]+.75}" font-size=".7" text-anchor="middle" class="lkt" style="display:none;transform-origin:${HOME[p][0][0]+.5}px ${HOME[p][0][1]+.5}px">🔒</text>`;
@@ -1582,8 +1601,8 @@ function layout(){
 function label(p){if(ONL)return p===mySeat?S.name:((oppName||'Dost')+(absent?' 💤':''));if(mode===1)return p===3?S.name:(FK?FK.n:(window.__botPersona&&window.__botPersona.n||'Ayesha Khan'));return N[p]}
 function movable(){const r=[];pos[cur].forEach((q,i)=>{if(q<0?roll===6:(q+roll<=56&&((variant!=='master'&&variant!=='quick')||capd[cur]||q>50||q+roll<=50)))r.push(i)});return r}
 function captures(p,i){const q=pos[p][i];if(q<0&&roll!==6)return 0;const n=q<0?0:q+roll;if(n>50)return 0;const a=(START[p]+n)%52;if(SAFE.has(a))return 0;
-  let k=0;act.forEach(o=>{if(o!==p)pos[o].forEach(v=>{if(v>=0&&v<=50&&(START[o]+v)%52===a)k++})});if(variant==='arrow'&&[9,22,35,48].includes(n)&&k>=2)return 0;return k}
-function score(i){const q=pos[cur][i];let s=q;if(captures(cur,i))s+=100;if(q>=0&&q+roll===56)s+=80;if(q<0)s+=50;if(q>=0&&q+roll>50)s+=20;if(variant==='arrow'&&[9,22,35,48].includes(q<0?0:q+roll))s+=30;return s}
+  let k=0;act.forEach(o=>{if(o!==p)pos[o].forEach(v=>{if(v>=0&&v<=50&&(START[o]+v)%52===a)k++})});if(variant==='arrow'&&[4,17,30,43,9,22,35,48].includes(n)&&k>=2)return 0;return k}
+function score(i){const q=pos[cur][i];let s=q;if(captures(cur,i))s+=100;if(q>=0&&q+roll===56)s+=80;if(q<0)s+=50;if(q>=0&&q+roll>50)s+=20;if(variant==='arrow'){const _tn=q<0?0:q+roll;if(_tn===48)s+=65;else if([9,22,35].includes(_tn))s+=45;else if([4,17,30,43].includes(_tn))s+=32;}return s}
 function update(){
   const bar=$('bar');if(bar&&bar.style.display!=='none')bar.innerHTML=act.map(p=>`<div class="chip ${p===cur?'on':''}"><i style="background:radial-gradient(circle at 35% 30%,#fff,${C[p]} 45%,${D[p]})"></i>${label(p)}</div>`).join('');
   const hw=$('hw'),hg=$('hg'),sw=String(S.wins),scn=fmtK(S.coins);
@@ -1695,8 +1714,45 @@ function fin(i,q,cap){
   const p=cur;let extra=false;tock2();
   if(cap){try{window.__boardHitShake&&window.__boardHitShake()}catch(e){}if(mode===1){if(human.includes(p))botReactEvent('userCap',1);else botReactEvent('botCap',p)}if(coinGame()&&human.includes(p))addXp('kill',cap);if(human.includes(p))try{dtAdd('kills',cap)}catch(e){}kills[p]+=cap;const a=(START[p]+pos[p][i])%52;act.forEach(o=>{if(o!==p)pos[o]=pos[o].map(v=>(v>=0&&v<=50&&(START[o]+v)%52===a)?-1:v)});const f=!capd[p];capd[p]=1;extra=true;say(f&&(variant==='quick'||variant==='master')?'Goti kat gayi! Ghar khul gaya 🔓':'Goti kat gayi!');capSfx();burst(PATH[a]);kill(p,act.find(o=>o!==p));if(f&&(variant==='quick'||variant==='master'))setTimeout(unlock,1300)}
   if(pos[p][i]===56){if(coinGame()&&human.includes(p))addXp('end',1);extra=true;say('Goti ghar pohanchi!');homeSfx();if(human.includes(p))emote('laugh',p);else if(mode===1){botReactEvent('home',p)}}
-  if(variant==='arrow'){const qq=pos[p][i],nq=qq===48?51:([9,22,35].includes(qq)?qq+4:-1);
-    if(nq>0){pos[p][i]=nq;extra=true;unlock();say(qq===48?'🔥 Arrival arrow! Ending track mein, dobara chaal':'🔥 Arrow! Goti aage gayi, dobara chaal');layout()}}
+  if(variant==='arrow'){const qq=pos[p][i],nq=qq===48?51:([9,22,35].includes(qq)?qq+4:([4,17,30,43].includes(qq)?qq+1:-1));
+    if(nq>0){
+      extra=true;unlock();
+      const isGen=[4,17,30,43].includes(qq);
+      say(qq===48?'🔥 Arrival arrow! Ending track mein, dobara chaal':(isGen?'🔥 General arrow! Shortcut + dobara chaal':'🔥 Corner arrow! Goti aage gayi, dobara chaal'));
+      try{burst(PATH[(START[p]+qq)%52])}catch(e){}
+      try{if(typeof tone==='function'){tone(520,.08,'triangle',.14);setTimeout(()=>tone(780,.1,'triangle',.14),75)}}catch(e){}
+      const steps=[];for(let st=qq+1;st<=nq;st++)steps.push(st);
+      let si=0;
+      const slideNext=()=>{
+        if(si<steps.length){
+          pos[p][i]=steps[si++];layout();
+          setTimeout(slideNext,62);
+        }else{
+          // Arrow Head capture check (Temporary Safe Squares rule: kill only if exactly 1 opponent on non-SAFE head; 2+ = safe; max 1 extra roll!)
+          if(nq<=50){
+            const ha=(START[p]+nq)%52;
+            if(!SAFE.has(ha)){
+              let hc=0,ho=-1;
+              act.forEach(o=>{if(o!==p)pos[o].forEach(v=>{if(v>=0&&v<=50&&(START[o]+v)%52===ha){hc++;ho=o}})});
+              if(hc===1&&ho>=0){
+                pos[ho]=pos[ho].map(v=>(v>=0&&v<=50&&(START[ho]+v)%52===ha)?-1:v);
+                kills[p]+=1;const f=!capd[p];capd[p]=1;
+                if(coinGame()&&human.includes(p))addXp('kill',1);
+                if(human.includes(p))try{dtAdd('kills',1)}catch(e){}
+                try{capSfx();kill(p,ho)}catch(e){}
+                say('⚔️ Arrow head par goti kat gayi! (1 extra roll)');
+              }
+            }
+          }
+          try{const hp=nq<=50?PATH[(START[p]+nq)%52]:HOME[p][nq-51];if(hp)burst(hp)}catch(e){}
+          layout();phase='wait';update();
+          pendX=pendX||extra;
+          setTimeout(()=>{if(pq.length)startQueue(false);else next(pendX)},110);
+        }
+      };
+      setTimeout(slideNext,70);
+      return;
+    }}
   phase='wait';update();
   if(variant==='quick'?pos[p].some(v=>v===56):pos[p].every(v=>v===56)){
     if(coinGame()){dtGame(p);S.games++;if(human.includes(p)){S.wins++;S.coins+=stake*2;try{lgAdd(stake)}catch(e){}}else S.losses++;save();update()}
@@ -1801,7 +1857,7 @@ function buildPanels(){
   for(let p=0;p<4;p++){$('d'+p).onclick=()=>{if(!busy&&phase==='roll'&&cur===p&&human.includes(p))doRoll()};face(1,p)}
 }
 buildPanels();
-function homeStats(){$('lvn').textContent=S.lv||1;$('cn').textContent=fmtK(S.coins);$('lva').textContent=A5[S.av];$('uname').textContent='Khush aamdeed, '+S.name+(S.pid?'  •  ID '+S.pid:'');$('gm').textContent=fmtK(S.gems||0);$('lgn').textContent=S.wins>=15?'Gold':S.wins>=5?'Silver':'Bronze';$('rk').textContent=S.wins+'/'+S.losses}
+function homeStats(){$('lvn').innerHTML=typeof badge==='function'?badge(S.lv||1):(S.lv||1);$('cn').textContent=fmtK(S.coins);$('lva').textContent=A5[S.av];$('uname').textContent='Khush aamdeed, '+S.name+(S.pid?'  •  ID '+S.pid:'');$('gm').textContent=fmtK(S.gems||0);$('lgn').textContent=S.wins>=15?'Gold':S.wins>=5?'Silver':'Bronze';$('rk').textContent=S.wins+'/'+S.losses}
 const toast=t=>{const e=$('toast');if(!e)return;if(e.parentNode!==document.body)document.body.appendChild(e);e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(b.dataset.soon+' jaldi aa raha hai'));
 $('onlineBtn').onclick=openOnline;
@@ -2467,7 +2523,8 @@ function openProfile(){
   $('pfch').innerHTML=ch.map(x=>'<span>'+x+'</span>').join('');
   $('pfbio').textContent=S.bio||'';
   const lv=S.lv||1,nd=xpNeed(lv),pr=lv>=XP_MAXLV?nd:(S.xp||0),bc=LV_COL[lvTier(lv)];
-  $('pflv').textContent=lv;$('pflv').style.background='linear-gradient('+bc[0]+','+bc[1]+')';$('pfbf').style.width=Math.min(100,pr/nd*100)+'%';$('pfxt').textContent=pr+'/'+nd;
+  $('pflv').innerHTML=typeof badge==='function'?badge(lv):lv;$('pflv').style.background='transparent';
+  try{const pa=$('pfa');if(pa&&typeof badge==='function'){const b=document.createElement('div');b.className='pfbd-av';b.innerHTML=badge(lv);pa.appendChild(b)}}catch(e){}$('pfbf').style.width=Math.min(100,pr/nd*100)+'%';$('pfxt').textContent=pr+'/'+nd;
   $('pft').textContent=S.games;$('pfw').textContent=(S.games?(S.wins/S.games*100).toFixed(1):'0')+'%';
   $('pflg').textContent=lg;$('pfhg').textContent=lg;
   $('pfry').textContent=royalLv();
@@ -2804,14 +2861,14 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>re
 async function onUser(u){
   window.__authReady=true;
   if(gRef){try{gRef.off()}catch(e){}gRef=null}
-  fUser=u;fAdm=false;cReady=false;cLast='';
+  fUser=u;fAdm=!!(u&&S.isAdm&&S.isAdm===u.uid);cReady=false;cLast='';
   if(banRef){try{banRef.off()}catch(e){}banRef=null}showBan(null);
-  [gmRef,cnRef,window._lvSyncRef].forEach(r=>{try{r&&r.off()}catch(e){}});gmRef=cnRef=window._lvSyncRef=null;
+  [gmRef,cnRef,window._lvSyncRef,window._admRef].forEach(r=>{try{r&&r.off()}catch(e){}});gmRef=cnRef=window._lvSyncRef=window._admRef=null;
   if(presRef&&presCb){try{presRef.off('value',presCb)}catch(e){}presRef=null;presCb=null}
-  if(!u){window.__bootReady=true;renderAcct();authGate();return}
+  if(!u){S.isAdm='';window.__bootReady=true;renderAcct();authGate();return}
   $('lgo').style.display='none';setLgMsg('',true);
-  /* Agar cached ID pehle se hai to turant Home aur Login ID dikhao, cloud background mein sync hoga */
-  if(S.pid&&S.uid===u.uid){homeStats();renderAcct();window.__bootReady=true}
+  /* Pehle cached Login ID aur Owner status turant dikhao */
+  if(S.pid&&S.uid===u.uid){homeStats();renderAcct();$('stAdm').style.display=fAdm?'':'none';window.__bootReady=true}
   const db=getDb();
   banRef=db.ref('bans/'+u.uid);banRef.on('value',x=>showBan(x.val()));
   try{
@@ -2830,6 +2887,16 @@ async function onUser(u){
     cnRef=db.ref('users/'+u.uid+'/coins');cnRef.on('value',x=>{if(!pushing)adoptCoins(x.val())});
     window._lvSyncRef=db.ref('users/'+u.uid+'/lv');window._lvSyncRef.on('value',x=>{const nl=Math.min(100,Math.max(1,Math.floor(+x.val()||1)));if(nl!==(S.lv||1)){S.lv=nl;save();homeStats()}});
     fAdm=admSnap.val()===true;
+    if(fAdm){S.isAdm=u.uid;save()}else if(S.isAdm===u.uid){S.isAdm='';save()}
+    try{$('stAdm').style.display=fAdm?'':'none';renderAcct()}catch(e){}
+    try{
+      window._admRef=db.ref('admins/'+u.uid);
+      window._admRef.on('value',as=>{
+        fAdm=as.val()===true;
+        S.isAdm=fAdm?u.uid:'';save();
+        try{$('stAdm').style.display=fAdm?'':'none'}catch(e){}
+      });
+    }catch(e){}
     gRef=db.ref('grants/'+u.uid);gRef.on('child_added',applyGrant);
     try{
       const uRef=db.ref('users/'+u.uid);
@@ -2858,10 +2925,14 @@ function applyGrant(snap){
     S.coins=Math.max(0,(S.coins||0)+c);S.gems=Math.max(0,(S.gems||0)+gm);save();homeStats();
     toast('🎁 '+(c?(c>0?'+':'')+fmtK(c)+' coins ':'')+(gm?(gm>0?'+':'')+fmtK(gm)+' 💎':''))}).catch(()=>{})}
 function authGate(){
-  if(authSeen)return;authSeen=true;
-  /* App par click karne par agar user login nahi hai to pehle Login ID screen kholo */
+  if(authSeen&&$('lgo').style.display==='flex')return;
+  authSeen=true;
   let skipped=false;try{skipped=sessionStorage.getItem('lgSkip')==='1'}catch(e){}
-  if(!fUser&&!skipped&&authOK()){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}
+  if(!fUser&&!skipped&&authOK()){
+    $('lgo').style.display='flex';
+    $('lgo').style.zIndex='50';
+    try{front($('lgo'))}catch(e){}
+  }
 }
 function renderAcct(){
   const b=$('acBox');if(!b)return;
@@ -3128,7 +3199,16 @@ window.__authBoot=function(){
   au.onAuthStateChanged(onUser);
   if(window.__pendingLogin){const fn=window.__pendingLogin;window.__pendingLogin=null;try{fn()}catch(e){}}};
 renderAcct();if(window.__libsDone)window.__authBoot();
-const _os=openSettings;openSettings=function(){_os();renderAcct()};
+const _os=openSettings;openSettings=function(){
+  _os();renderAcct();
+  try{
+    if(fUser&&!fAdm&&typeof getDb==='function'){
+      getDb().ref('admins/'+fUser.uid).once('value').then(s=>{
+        if(s.val()===true){fAdm=true;S.isAdm=fUser.uid;save();$('stAdm').style.display=''}
+      }).catch(()=>{});
+    }
+  }catch(e){}
+};
 $('gear2').onclick=openSettings;
 
 
@@ -3672,7 +3752,7 @@ function needLogin(){
   if(fUser)return false;
   if(authOK()||!window.__libsDone){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}else toast('Login abhi set nahi hua');
   return true}
-function openShop(t){if(needLogin())return;shTab=(t==='g')?'g':'c';{const tb=document.querySelector('#shp .tabs');if(tb)tb.style.display=t?'none':'flex'}renderShop();$('shp').style.display='flex';loadPacks(()=>{if($('shp').style.display==='flex'&&shTab!=='o')renderShop()})}
+function openShop(t){if(needLogin())return;if(!t&&typeof window.openMall==='function'){window.openMall('home');return}shTab=(t==='g')?'g':'c';{const tb=document.querySelector('#shp .tabs');if(tb)tb.style.display=t?'none':'flex'}renderShop();$('shp').style.display='flex';loadPacks(()=>{if($('shp').style.display==='flex'&&shTab!=='o')renderShop()})}
 $('cart').onclick=()=>openShop();$("plC").onclick=()=>openShop('c');$("plG").onclick=()=>openShop("g");$('shx').onclick=()=>$('shp').style.display='none';
 ['c','g','o'].forEach(k=>$('shT'+k).onclick=()=>{shTab=k;renderShop()});
 function renderShop(){
@@ -4300,7 +4380,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   function paint(){
     pn.innerHTML='';
     const it=[[S.sound?'🔊':'🔇','Sound '+(S.sound?'ON':'OFF'),()=>{S.sound=S.sound?0:1;save();if(!S.sound)music(0);else if(S.music)music(1);paint()}],
-      ['❓','Rules',()=>{close();dlg('Rules',RULES(),[['OK','o']])}],
+      ['❓','Rules',()=>{close();if(typeof window.openRulesModal==='function')window.openRulesModal(variant);else dlg('Rules',RULES(),[['OK','o']])}],
       [document.body.classList.contains('nochat')?'🔕':'💬','Chat '+(document.body.classList.contains('nochat')?'OFF':'ON'),()=>{S.chatOff=S.chatOff?0:1;save();document.body.classList.toggle('nochat',!!S.chatOff);paint()}],
       ['🚪','Exit',()=>{close();quit()}]];
     it.forEach(x=>{const b=document.createElement('button');b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];pn.appendChild(b)})}
@@ -6688,28 +6768,56 @@ function pieceChip(p){
   return chip('<svg viewBox="0 0 40 40"><g transform="translate(0 0) scale(.82)">'+IN[k]+'</g>'+PUZ+'</svg>',n);
 }
 /* ===== level badge: 3D laurel + shield (tier se colour/ornaments) ===== */
-function laurel(){
+function laurel(gid){
   let s='';
   for(let i=0;i<7;i++){
-    const a=105+i*25,th=a*Math.PI/180,r=30,x=40+r*Math.cos(th),y=43+r*Math.sin(th),sx=x.toFixed(1),sy=y.toFixed(1);
-    s+='<g transform="rotate('+(a-8)+' '+sx+' '+sy+')"><ellipse cx="'+sx+'" cy="'+sy+'" rx="3.8" ry="7.8" fill="url(#lrGold)" stroke="#8a5600" stroke-width="1"/><ellipse cx="'+(x-1).toFixed(1)+'" cy="'+(y-2).toFixed(1)+'" rx="1.1" ry="3.4" fill="#fff" opacity=".55"/></g>';
+    const a=(132-i*16)*Math.PI/180,x=40+Math.cos(a)*28.5,y=45+Math.sin(a)*25.5,rot=(132-i*16)+88;
+    s+='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+rot.toFixed(1)+')">'
+      +'<ellipse cx="0" cy="0" rx="3.9" ry="8.2" fill="url(#'+gid+')" stroke="#734200" stroke-width="1.1"/>'
+      +'<ellipse cx="-1.1" cy="-2" rx="1.2" ry="3.8" fill="#fffbe0" opacity=".65"/></g>';
   }
   return s;
 }
 function badge(L){
-  const t=lvTier(L),c=LV_COL[t],id='lrs'+L,fs=L>=100?16:L>=10?22:26;
-  const wings=t>=6?'<path d="M16 30C6 28 4 38 10 46C14 42 18 40 22 40Z" fill="url(#lrGold)" stroke="#8a5600" stroke-width="1.2"/><path d="M64 30C74 28 76 38 70 46C66 42 62 40 58 40Z" fill="url(#lrGold)" stroke="#8a5600" stroke-width="1.2"/>':'';
-  const gem=t>=4?'<polygon points="40,5 46.5,12 40,19.5 33.5,12" fill="'+(t>=5?'#ff5fb0':'#c36bff')+'" stroke="#ffe9a0" stroke-width="1.6" stroke-linejoin="round"/><polygon points="40,5 43,12 40,19.5 37,12" fill="#fff" opacity=".35"/>':'';
-  const gem2=t>=7?'<polygon points="40,70 44,74 40,79 36,74" fill="#ff5fb0" stroke="#ffe9a0" stroke-width="1.4"/>':'';
-  const sh='M40 16L58 22V41C58 55 50 63 40 68C30 63 22 55 22 41V22Z';
-  return '<svg viewBox="0 0 80 80"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'+
-    '<ellipse cx="40" cy="74" rx="22" ry="3.2" fill="#000" opacity=".25"/>'+
-    wings+laurel()+'<g transform="translate(80 0) scale(-1 1)">'+laurel()+'</g>'+
-    '<path d="'+sh+'" fill="url(#'+id+')" stroke="#6a4000" stroke-width="5.6" stroke-linejoin="round"/>'+
-    '<path d="'+sh+'" fill="url(#'+id+')" stroke="url(#lrGold)" stroke-width="3" stroke-linejoin="round"/>'+
-    '<path d="M40 22L52 26.5V41C52 51 47 56 40 60C33 56 28 51 28 41V26.5Z" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.2"/>'+
-    '<path d="M40 17.5L56.5 23V33C48 29.5 32 29.5 23.5 33V23Z" fill="#fff" opacity=".3"/>'+gem+gem2+
-    '<text x="40" y="'+(L>=100?46:48)+'" text-anchor="middle" font-family="Arial Black,Trebuchet MS,sans-serif" font-weight="900" font-size="'+fs+'" fill="#ffe97d" stroke="#000000aa" stroke-width="2" paint-order="stroke" stroke-linejoin="round">'+L+'</text></svg>';
+  const lv=Math.max(1,Math.min(100,Math.floor(+L||1)));
+  const t=lv>=95?7:lv>=80?6:lv>=60?5:lv>=40?4:lv>=20?3:lv>=10?2:1;
+  const PAL={
+    1:['#22c55e','#0a5c2b','#86efac'],
+    2:['#10b981','#064e3b','#6ee7b7'],
+    3:['#3b82f6','#1e3a8a','#93c5fd'],
+    4:['#a855f7','#4c1d95','#e9d5ff'],
+    5:['#ef4444','#7f1d1d','#fca5a5'],
+    6:['#f59e0b','#78350f','#fde68a'],
+    7:['#d946ef','#581c87','#f5d0fe']
+  }[t];
+  const uid='b'+lv+'_'+Math.floor(Math.random()*1e6);
+  const id='s'+uid,gid='g'+uid,rim='r'+uid,fs=lv>=100?18:lv>=10?23:27;
+  const wings=t>=5?(
+    '<path d="M18 28C5 22 2 32 8 38C4 40 6 48 14 48C17 44 20 42 23 41Z" fill="url(#'+gid+')" stroke="#734200" stroke-width="1.2" stroke-linejoin="round"/>'
+    +'<path d="M62 28C75 22 78 32 72 38C76 40 74 48 66 48C63 44 60 42 57 41Z" fill="url(#'+gid+')" stroke="#734200" stroke-width="1.2" stroke-linejoin="round"/>'
+    +(t>=7?'<path d="M16 22C4 14 3 24 11 30Z M64 22C76 14 77 24 69 30Z" fill="url(#'+gid+')" stroke="#734200" stroke-width="1"/>':'')
+  ):'';
+  const crown=t>=4?(
+    '<polygon points="40,4 47,12 40,20 33,12" fill="'+(t>=6?'#ff3b9a':t===5?'#38bdf8':'#d946ef')+'" stroke="#fff3b0" stroke-width="1.6" stroke-linejoin="round"/>'
+    +'<polygon points="40,4 43.5,12 40,20 36.5,12" fill="#fff" opacity=".4"/>'
+  ):(t>=2?'<polygon points="40,8 44,14 36,14" fill="url(#'+gid+')" stroke="#734200" stroke-width="1"/>':'');
+  const botGem=t>=6?'<polygon points="40,68 44.5,73 40,78 35.5,73" fill="'+(t>=7?'#ff3b9a':'#38bdf8')+'" stroke="#fff3b0" stroke-width="1.3"/>':'';
+  const sh='M40 16L59 22.5V41.5C59 55.5 50.5 64 40 69.5C29.5 64 21 55.5 21 41.5V22.5Z';
+  const shIn='M40 19.5L55.5 24.8V41.2C55.5 53 48.5 60 40 65C31.5 60 24.5 53 24.5 41.2V24.8Z';
+  const glint=t>=6?'<circle cx="54" cy="24" r="2.2" fill="#fff" opacity=".9"/>':'';
+  return '<svg viewBox="0 0 80 82" style="width:100%;height:100%;display:block"><defs>'
+    +'<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6ad"/><stop offset=".45" stop-color="#f5bd27"/><stop offset="1" stop-color="#9e6003"/></linearGradient>'
+    +'<linearGradient id="'+rim+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8c4"/><stop offset=".5" stop-color="#e59e12"/><stop offset="1" stop-color="#7c4800"/></linearGradient>'
+    +'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+PAL[0]+'"/><stop offset="1" stop-color="'+PAL[1]+'"/></linearGradient>'
+    +'</defs>'
+    +'<ellipse cx="40" cy="76" rx="22" ry="3.4" fill="#000" opacity=".28"/>'
+    +wings+laurel(gid)+'<g transform="translate(80 0) scale(-1 1)">'+laurel(gid)+'</g>'
+    +'<path d="'+sh+'" fill="url(#'+rim+')" stroke="#5c3300" stroke-width="1.6" stroke-linejoin="round"/>'
+    +'<path d="'+shIn+'" fill="url(#'+id+')" stroke="'+PAL[2]+'" stroke-width="1.2" stroke-opacity=".65" stroke-linejoin="round"/>'
+    +'<path d="M25 25L40 20L55 25V33C48 30 32 30 25 33Z" fill="#fff" opacity=".18"/>'
+    +crown+botGem+glint
+    +'<text x="40" y="49.5" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-weight="900" font-size="'+fs+'" fill="#fffef2" stroke="#2d1600" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round">'+lv+'</text>'
+    +'</svg>';
 }
 const CHECK='<div class="lrchk"><svg viewBox="0 0 28 28"><path d="M4 15l7 7L24 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
 function claimLvRew(L){
@@ -6741,6 +6849,7 @@ function renderLv(keep){
   }).join('');
   if(keep)el.scrollTop=st;
 }
+try{homeStats()}catch(e){}
 function openLvRew(){
   renderLv(false);
   $('lvRewM').style.display='flex';
@@ -7218,6 +7327,623 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
   document.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
   document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+})();
+</script>
+<style id="mallCss">
+#adm2{z-index:9999!important}
+#mallM{z-index:96!important;background:rgba(0,0,0,.78)!important;padding:0!important;align-items:stretch!important;justify-content:center!important}
+.mall-wrap{width:min(100vw,440px);height:100dvh;max-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(180deg,#16a973 0%,#0e885c 45%,#075d3f 100%);color:#fff;font-family:inherit;box-shadow:0 0 40px rgba(0,0,0,.6)}
+/* Side 3D pillars */
+.mall-wrap::before,.mall-wrap::after{content:"";position:absolute;top:0;bottom:0;width:10px;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(120,255,205,.22),rgba(5,55,36,.55))}
+.mall-wrap::before{left:0;border-right:1px solid rgba(130,255,210,.2)}
+.mall-wrap::after{right:0;border-left:1px solid rgba(130,255,210,.2);background:linear-gradient(270deg,rgba(120,255,205,.22),rgba(5,55,36,.55))}
+/* Top Fairy Lights */
+.mall-lights{position:absolute;top:46px;left:0;right:0;height:28px;pointer-events:none;z-index:2;opacity:.92}
+/* Header */
+.mall-hd{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;background:linear-gradient(180deg,rgba(4,48,32,.65),rgba(10,95,64,.2));gap:6px;flex:none}
+.mall-hd-l,.mall-hd-r{display:flex;align-items:center;gap:6px}
+.mall-ico-btn{background:rgba(0,0,0,.22);border:1.5px solid rgba(130,255,210,.28);color:#eafff7;border-radius:10px;padding:4px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;line-height:1.1;cursor:pointer;min-width:38px;transition:transform .12s}
+.mall-ico-btn:active{transform:scale(.92)}
+.mall-ico-btn svg{width:20px;height:20px;margin-bottom:2px}
+.mall-gem-pill{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#084730,#053322);border:1.5px solid #3ce6a8;border-radius:999px;padding:3px 6px 3px 8px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.25);font-weight:900;font-size:.9rem;color:#fff}
+.mall-gem-plus{width:22px;height:22px;border-radius:50%;border:0;background:linear-gradient(180deg,#ffe45e,#f09800);color:#5c2800;font-weight:900;font-size:1rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 0 #a35a00}
+.mall-x{width:32px;height:32px;border-radius:10px;border:1.5px solid rgba(155,255,220,.35);background:linear-gradient(180deg,#25c98e,#0f7c54);color:#eafff6;font-size:1.05rem;font-weight:900;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 0 #05442c}
+.mall-back{width:32px;height:32px;border-radius:10px;border:1.5px solid rgba(155,255,220,.35);background:linear-gradient(180deg,#1eb881,#0d6f4b);color:#fff;font-size:1rem;font-weight:900;cursor:pointer;display:grid;place-items:center}
+/* Tabs (Dice / Token / Bubble / Theme) */
+.mall-tabs{position:relative;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(180deg,#129868,#0b6e4a);border-top:1px solid rgba(130,255,210,.25);border-bottom:2px solid #064930;flex:none}
+.mall-tab{border:0;background:transparent;color:#c2ffea;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.74rem;font-weight:800;cursor:pointer;position:relative;transition:all .15s}
+.mall-tab svg{width:22px;height:22px;opacity:.85}
+.mall-tab.on{background:linear-gradient(180deg,#2df2ab 0%,#14b87d 100%);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:inset 0 2px 6px rgba(255,255,255,.35)}
+.mall-tab.on svg{opacity:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+/* Sub-filter Pills */
+.mall-filters{position:relative;z-index:4;display:flex;align-items:center;gap:6px;padding:9px 14px 6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.mall-filters::-webkit-scrollbar{display:none}
+.mall-flt{border:1.5px solid rgba(120,255,205,.35);background:rgba(5,60,40,.45);color:#caffec;border-radius:9px;padding:5px 11px;font-size:.73rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .14s}
+.mall-flt.on{background:linear-gradient(180deg,#1fe29d,#0fb176);color:#fff;border-color:#8cffd8;box-shadow:0 2px 8px rgba(0,255,170,.28)}
+/* Ribbon Section Header */
+.mall-ribbon{display:flex;align-items:center;justify-content:center;margin:4px auto 10px;position:relative;width:fit-content}
+.mall-ribbon-box{background:linear-gradient(180deg,#09593c,#06422b);border:1.5px solid rgba(110,255,200,.25);padding:4px 36px;border-radius:6px;font-size:.95rem;font-weight:900;color:#b8ffe6;letter-spacing:.4px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+/* Scrollable Body */
+.mall-body{position:relative;z-index:2;flex:1;overflow-y:auto;padding:10px 14px 28px;-webkit-overflow-scrolling:touch}
+/* 3x3 Store Home Shelves */
+.mall-home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 10px;padding-top:12px}
+.mall-shelf-card{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:6px 4px 14px;transition:transform .14s}
+.mall-shelf-card:active{transform:scale(.95)}
+.mall-shelf-glow{position:absolute;top:4px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,rgba(140,255,215,.52) 0%,rgba(40,220,160,.15) 55%,transparent 72%);pointer-events:none}
+.mall-shelf-art{position:relative;z-index:2;width:76px;height:72px;display:grid;place-items:center;filter:drop-shadow(0 6px 8px rgba(0,0,0,.38))}
+.mall-shelf-art svg{width:72px;height:68px;display:block}
+.mall-shelf-ledge{position:relative;z-index:1;width:100%;height:14px;margin-top:-8px;background:linear-gradient(180deg,#3ef0b0 0%,#15a36e 55%,#095c3c 100%);border-radius:4px 4px 8px 8px;box-shadow:0 5px 10px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.4);transform:perspective(120px) rotateX(18deg)}
+.mall-shelf-lbl{position:relative;z-index:3;margin-top:-6px;background:linear-gradient(180deg,#085c3d,#043b26);border:1.5px solid #40e8aa;border-radius:999px;padding:3px 9px;font-size:.69rem;font-weight:900;color:#fff;white-space:nowrap;box-shadow:0 3px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px #000}
+/* Catalog Item Grid (4 cols for Dice/Token/Bubble, 3 cols for Theme/Subshops) */
+.mall-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding-bottom:14px}
+.mall-cat-grid.cols3{grid-template-columns:repeat(3,1fr);gap:16px 10px}
+.mall-shelf-row-bg{grid-column:1/-1;height:10px;margin-top:-10px;margin-bottom:4px;background:linear-gradient(180deg,#2ae09f 0%,#0e8a5c 70%,#064c31 100%);border-radius:4px;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.mall-item{position:relative;border-radius:11px;padding:5px 4px 7px;display:flex;flex-direction:column;align-items:center;cursor:pointer;background:linear-gradient(180deg,#9ee3ff 0%,#63b4ff 62%,#4999eb 100%);border:2px solid #b8ecff;box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65);transition:transform .13s;min-height:94px}
+.mall-item:active{transform:scale(.95)}
+.mall-item.prem{background:linear-gradient(180deg,#c59bff 0%,#8d5cff 65%,#6d3be6 100%);border-color:#e2ccff}
+.mall-item.feat{background:linear-gradient(180deg,#ffe896 0%,#ffb733 65%,#e68a00 100%);border-color:#fff2b8}
+.mall-item.eq{box-shadow:0 0 0 2.5px #5bff9b,0 6px 14px rgba(0,0,0,.35)}
+.mall-item-name{font-size:.63rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);text-align:center;line-height:1.1;margin-bottom:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.mall-item-art{flex:1;display:grid;place-items:center;width:100%;padding:2px 0}
+.mall-item-art svg{width:52px;height:52px;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}
+.mall-cat-grid.cols3 .mall-item{min-height:132px;padding:6px 5px 8px}
+.mall-cat-grid.cols3 .mall-item-name{font-size:.71rem;margin-bottom:5px}
+.mall-cat-grid.cols3 .mall-item-art svg{width:76px;height:86px}
+.mall-item-chk{position:absolute;bottom:-5px;right:-4px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#64ff4f,#13b518);border:2px solid #fff;color:#fff;font-size:.75rem;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.mall-item-price{margin-top:3px;background:rgba(4,36,24,.72);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 7px;font-size:.62rem;font-weight:900;color:#fff;display:inline-flex;align-items:center;gap:3px}
+.mall-item-price.own{background:rgba(16,145,74,.88);border-color:#92ffbe}
+/* Buy / Preview Sheet inside Mall */
+.mall-pop{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:18px}
+.mall-pop.on{display:flex}
+.mall-pop-card{width:min(88vw,340px);border-radius:20px;background:linear-gradient(180deg,#19b37a,#0a6644);border:2.5px solid #7affd4;box-shadow:0 18px 44px rgba(0,0,0,.65);padding:16px;text-align:center;position:relative;color:#fff}
+.mall-pop-art{width:110px;height:110px;margin:6px auto 10px;border-radius:18px;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(0,0,0,.22));border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.mall-pop-art svg{width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.mall-pop-btn{width:100%;border:0;border-radius:14px;padding:11px;font-size:.95rem;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#ffe66b,#f29b0a);color:#522300;box-shadow:0 4px 0 #a35a00;margin-top:8px}
+.mall-pop-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a35a00}
+.mall-pop-btn.sec{background:linear-gradient(180deg,#25c98e,#0e7e56);color:#fff;box-shadow:0 4px 0 #06452e}
+</style>
+
+<div class="ov" id="mallM">
+ <div class="mall-wrap">
+  <svg class="mall-lights" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M0,4 Q100,24 200,6 Q300,24 400,4" fill="none" stroke="rgba(160,255,220,.45)" stroke-width="1.5"/>
+   <g fill="#b8ffea">
+    <circle cx="28" cy="11" r="2.6"/><circle cx="62" cy="16" r="2.2"/><circle cx="98" cy="17" r="2.8"/><circle cx="136" cy="14" r="2.2"/>
+    <circle cx="174" cy="9" r="2.6"/><circle cx="226" cy="9" r="2.6"/><circle cx="264" cy="14" r="2.2"/><circle cx="302" cy="17" r="2.8"/>
+    <circle cx="338" cy="16" r="2.2"/><circle cx="372" cy="11" r="2.6"/>
+   </g>
+  </svg>
+  <div class="mall-hd" id="mallHd"></div>
+  <div class="mall-tabs" id="mallTabs" style="display:none"></div>
+  <div class="mall-filters" id="mallFlts" style="display:none"></div>
+  <div class="mall-body" id="mallBody"></div>
+  <div class="mall-pop" id="mallPop">
+   <div class="mall-pop-card" id="mallPopCard"></div>
+  </div>
+ </div>
+</div>
+
+<script id="mallJs">
+(function(){
+  const ensureMallState = () => {
+    if(!S.mall || typeof S.mall !== 'object') S.mall = {};
+    if(!Array.isArray(S.mall.owned)) S.mall.owned = ['dice_classic','tok_classic','bub_classic','thm_classic','stk_wink','crd_classic','orn_classic','uid_classic','pin_classic','veh_classic','eff_classic'];
+    if(!S.mall.eq || typeof S.mall.eq !== 'object') S.mall.eq = {};
+    const defs = {dice:'dice_classic',token:'tok_classic',bubble:'bub_classic',theme:'thm_classic',sticker:'stk_wink',card:'crd_classic',ornament:'orn_classic',uid:'uid_classic',pin:'pin_classic',vehicle:'veh_classic',effect:'eff_classic'};
+    for(const k in defs) if(!S.mall.eq[k]) S.mall.eq[k] = defs[k];
+    if(!Array.isArray(S.mall.hist)) S.mall.hist = [];
+  };
+  ensureMallState();
+
+  let mallView = 'home'; // 'home' | 'ludo' | 'sub'
+  let mallLudoTab = 'dice'; // 'dice' | 'token' | 'bubble' | 'theme'
+  let mallSubCat = 'sticker';
+  let mallFilter = 'All';
+
+  const gemSvg = '<svg viewBox="0 0 28 28" style="width:18px;height:18px;display:inline-block;vertical-align:middle"><defs><linearGradient id="mgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9cf2ff"/><stop offset="50%" stop-color="#29b6f6"/><stop offset="100%" stop-color="#0277bd"/></linearGradient></defs><polygon points="7,4 21,4 26,11 14,25 2,11" fill="url(#mgm)" stroke="#e1f5fe" stroke-width="1.3"/><polygon points="7,4 14,11 21,4" fill="#b3e5fc" opacity=".7"/><polygon points="2,11 14,11 14,25" fill="#0288d1" opacity=".55"/></svg>';
+  const coinSvg = '<svg viewBox="0 0 24 24" style="width:14px;height:14px;display:inline-block;vertical-align:middle"><circle cx="12" cy="12" r="10" fill="#ffb300" stroke="#fff2a6" stroke-width="1.5"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#a65f00" stroke-width="1.2"/></svg>';
+
+  /* 9 Brand-Crafted Store Categories (NO Domino Skin, NO Jackaroo Skin) */
+  const MALL_CATS = [
+    {id:'ludo', label:'Ludo Skin', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8cff5e"/><stop offset="100%" stop-color="#1ca325"/></linearGradient></defs><rect x="34" y="10" width="28" height="28" rx="6" transform="rotate(-12 48 24)" fill="#e53935" stroke="#fff" stroke-width="1.5"/><rect x="10" y="16" width="38" height="38" rx="8" transform="rotate(-8 29 35)" fill="url(#mcLg)" stroke="#d9ffbf" stroke-width="2"/><circle cx="21" cy="27" r="3" fill="#fff"/><circle cx="35" cy="25" r="3" fill="#fff"/><circle cx="29" cy="35" r="3" fill="#fff"/><circle cx="23" cy="44" r="3" fill="#fff"/><circle cx="37" cy="42" r="3" fill="#fff"/><circle cx="52" cy="48" r="10" fill="#ffd54f" stroke="#fff3b0" stroke-width="2"/><circle cx="52" cy="48" r="5" fill="#f57f17"/></svg>`},
+    {id:'sticker', label:'Sticker', svg:`<svg viewBox="0 0 80 72"><circle cx="52" cy="40" r="15" fill="#ffe066" stroke="#c97a00" stroke-width="2"/><circle cx="47" cy="37" r="2.2" fill="#4a2c00"/><circle cx="57" cy="37" r="2.2" fill="#4a2c00"/><path d="M48,44 Q52,48 56,44" fill="none" stroke="#4a2c00" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="34" r="23" fill="#ffd43b" stroke="#fff3b0" stroke-width="2.5"/><path d="M21,29 Q25,25 29,29" fill="none" stroke="#4a2c00" stroke-width="2.8" stroke-linecap="round"/><circle cx="40" cy="29" r="3.2" fill="#4a2c00"/><path d="M24,41 Q32,49 41,41" fill="none" stroke="#4a2c00" stroke-width="2.6" stroke-linecap="round"/><path d="M31,45 Q35,55 39,45 Z" fill="#ff5252"/><path d="M12,18 L15,12 L18,18 L24,20 L18,22 L15,28 L12,22 L6,20 Z" fill="#fff176"/></svg>`},
+    {id:'card', label:'Profile Card', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcPc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe878"/><stop offset="55%" stop-color="#f5a623"/><stop offset="100%" stop-color="#b86b00"/></linearGradient></defs><rect x="10" y="16" width="60" height="40" rx="8" fill="url(#mcPc)" stroke="#fff4b8" stroke-width="2.2"/><rect x="15" y="21" width="50" height="30" rx="5" fill="none" stroke="#945000" stroke-width="1.3" opacity=".55"/><circle cx="40" cy="33" r="8" fill="#fff3b0" opacity=".85"/><path d="M28,48 Q40,39 52,48" fill="#fff3b0" opacity=".85"/><polygon points="40,10 44,16 36,16" fill="#ffe878"/></svg>`},
+    {id:'ornament', label:'Ornament', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcOr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff08a"/><stop offset="100%" stop-color="#d48806"/></linearGradient></defs><rect x="14" y="14" width="52" height="44" rx="8" fill="none" stroke="url(#mcOr)" stroke-width="4"/><line x1="26" y1="14" x2="26" y2="34" stroke="#ffe57f" stroke-width="1.5"/><line x1="54" y1="14" x2="54" y2="30" stroke="#ffe57f" stroke-width="1.5"/><path d="M36,24 A10,10 0 1,0 46,38 A7.5,7.5 0 1,1 36,24 Z" fill="#a7ffeb" stroke="#fff" stroke-width="1"/><polygon points="26,34 28,39 33,39 29,42 30,47 26,44 22,47 23,42 19,39 24,39" fill="#80d8ff"/><circle cx="54" cy="32" r="4.5" fill="#ffd54f"/></svg>`},
+    {id:'uid', label:'Unique ID', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcId" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#29b6f6"/><stop offset="100%" stop-color="#0d47a1"/></linearGradient></defs><path d="M40,8 L64,18 L60,46 L40,62 L20,46 L16,18 Z" fill="url(#mcId)" stroke="#ffd54f" stroke-width="4"/><text x="40" y="44" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="24" fill="#ffe57f" stroke="#7c4700" stroke-width="1.2">ID</text></svg>`},
+    {id:'theme', label:'Theme', svg:`<svg viewBox="0 0 80 72"><path d="M40,12 C20,12 10,26 12,42 C14,56 26,60 36,56 C42,54 42,48 48,48 C58,48 68,40 66,26 C64,16 52,12 40,12 Z" fill="#d79b5b" stroke="#fff0d4" stroke-width="2"/><circle cx="26" cy="30" r="5" fill="#ff5252"/><circle cx="38" cy="23" r="5" fill="#ffd740"/><circle cx="52" cy="28" r="5" fill="#40c4ff"/><circle cx="28" cy="44" r="4.5" fill="#69f0ae"/><path d="M36,56 L58,20 L63,23 L41,59 Z" fill="#8d4e18" stroke="#ffe0b2" stroke-width="1"/><path d="M58,20 Q64,11 69,14 Q67,22 63,23 Z" fill="#e040fb"/></svg>`},
+    {id:'pin', label:'Pin on Top', svg:`<svg viewBox="0 0 80 72"><path d="M18,50 Q42,58 60,34 L66,38 L62,18 L44,24 L50,28 Q36,44 16,38 Z" fill="#4cff8f" stroke="#e0fff0" stroke-width="1.5"/><text x="38" y="42" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="23" fill="#ffe57f" stroke="#8a4b00" stroke-width="1.8">TOP</text></svg>`},
+    {id:'vehicle', label:'Royal Vehicle', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcVh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#d50000"/></linearGradient></defs><path d="M12,46 L18,30 L32,22 L52,22 L64,32 L70,44 L66,52 L14,52 Z" fill="url(#mcVh)" stroke="#ffe0b2" stroke-width="1.8"/><polygon points="26,31 35,24 50,24 57,31" fill="#263238" stroke="#80d8ff" stroke-width="1"/><circle cx="24" cy="51" r="7" fill="#212121" stroke="#ffd54f" stroke-width="2"/><circle cx="58" cy="51" r="7" fill="#212121" stroke="#ffd54f" stroke-width="2"/><ellipse cx="19" cy="40" rx="4" ry="2.2" fill="#fff59d"/><ellipse cx="63" cy="40" rx="4" ry="2.2" fill="#fff59d"/></svg>`},
+    {id:'effect', label:'Entry Effects', svg:`<svg viewBox="0 0 80 72"><defs><linearGradient id="mcEf" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe878"/><stop offset="60%" stop-color="#ffab00"/><stop offset="100%" stop-color="#ff6d00"/></linearGradient></defs><path d="M10,36 C10,22 22,16 40,18 L66,22 L58,36 L68,48 L40,54 C22,56 10,50 10,36 Z" fill="url(#mcEf)" stroke="#fff8c4" stroke-width="2"/><circle cx="28" cy="36" r="11" fill="#c67c00" stroke="#fff3b0" stroke-width="1.5"/><circle cx="28" cy="33" r="4" fill="#fff3b0"/><path d="M21,44 Q28,38 35,44" fill="#fff3b0"/><path d="M62,14 L64,19 L69,20 L64,22 L62,27 L60,22 L55,20 L60,19 Z" fill="#fff59d"/></svg>`}
+  ];
+
+  /* Helper to render 3D Dice SVG */
+  const diceArt = (c1, c2, stroke, dot='#fff', emblem='') => `
+    <svg viewBox="0 0 64 64">
+      <defs><linearGradient id="dg_${c1.replace('#','')}_${c2.replace('#','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <rect x="9" y="9" width="46" height="46" rx="11" fill="url(#dg_${c1.replace('#','')}_${c2.replace('#','')})" stroke="${stroke}" stroke-width="2.5"/>
+      <rect x="13" y="13" width="38" height="14" rx="6" fill="#fff" opacity=".2"/>
+      ${emblem || `<circle cx="22" cy="22" r="3.6" fill="${dot}"/><circle cx="42" cy="22" r="3.6" fill="${dot}"/><circle cx="32" cy="32" r="3.6" fill="${dot}"/><circle cx="22" cy="42" r="3.6" fill="${dot}"/><circle cx="42" cy="42" r="3.6" fill="${dot}"/>`}
+    </svg>`;
+
+  /* Helper to render Mini Ludo Board Theme SVG */
+  const boardArt = (bg, g, y, r, b, frame) => `
+    <svg viewBox="0 0 84 96">
+      <rect x="3" y="3" width="78" height="90" rx="8" fill="${bg}" stroke="${frame}" stroke-width="2.5"/>
+      <rect x="10" y="16" width="64" height="64" rx="4" fill="#fff" stroke="${frame}" stroke-width="1.5"/>
+      <rect x="12" y="18" width="24" height="24" rx="2" fill="${g}"/>
+      <rect x="48" y="18" width="24" height="24" rx="2" fill="${y}"/>
+      <rect x="12" y="54" width="24" height="24" rx="2" fill="${r}"/>
+      <rect x="48" y="54" width="24" height="24" rx="2" fill="${b}"/>
+      <rect x="16" y="22" width="16" height="16" rx="2" fill="#fff" opacity=".88"/>
+      <rect x="52" y="22" width="16" height="16" rx="2" fill="#fff" opacity=".88"/>
+      <rect x="16" y="58" width="16" height="16" rx="2" fill="#fff" opacity=".88"/>
+      <rect x="52" y="58" width="16" height="16" rx="2" fill="#fff" opacity=".88"/>
+      <polygon points="36,42 48,42 42,48" fill="${y}"/>
+      <polygon points="36,42 36,54 42,48" fill="${g}"/>
+      <polygon points="48,42 48,54 42,48" fill="${b}"/>
+      <polygon points="36,54 48,54 42,48" fill="${r}"/>
+    </svg>`;
+
+  /* Helper to render Token SVG */
+  const tokenArt = (c1, c2, rim) => `
+    <svg viewBox="0 0 64 64">
+      <ellipse cx="32" cy="52" rx="18" ry="6" fill="rgba(0,0,0,.3)"/>
+      <path d="M16,48 L22,26 L42,26 L48,48 Z" fill="${c2}" stroke="${rim}" stroke-width="2"/>
+      <circle cx="32" cy="20" r="12" fill="${c1}" stroke="${rim}" stroke-width="2.2"/>
+      <circle cx="28" cy="16" r="3.5" fill="#fff" opacity=".55"/>
+    </svg>`;
+
+  /* Helper to render Bubble SVG */
+  const bubbleArt = (c1, c2, border, txt='#fff') => `
+    <svg viewBox="0 0 64 64">
+      <defs><linearGradient id="bg_${c1.replace('#','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <path d="M10,16 Q10,10 18,10 L46,10 Q54,10 54,16 L54,38 Q54,44 46,44 L26,44 L16,53 L18,44 Q10,44 10,38 Z" fill="url(#bg_${c1.replace('#','')})" stroke="${border}" stroke-width="2.5"/>
+      <circle cx="24" cy="27" r="2.8" fill="${txt}"/><circle cx="32" cy="27" r="2.8" fill="${txt}"/><circle cx="40" cy="27" r="2.8" fill="${txt}"/>
+    </svg>`;
+
+  const MALL_ITEMS = {
+    dice: [
+      {id:'dice_classic', name:'Classic', tier:'All', cur:'free', price:0, svg:diceArt('#ffffff','#e0e0e0','#cfd8dc','#222')},
+      {id:'dice_blessing', name:'Blessing Basket', tier:'Activity', cur:'d', price:80, svg:diceArt('#26a69a','#00695c','#ffd54f','#ffe57f','<text x="32" y="40" text-anchor="middle" font-size="22" fill="#ffe57f">🌙</text>')},
+      {id:'dice_chick', name:'Chick', tier:'Diamonds', cur:'d', price:120, svg:diceArt('#ffb74d','#e65100','#ffe082','#fff','<text x="32" y="40" text-anchor="middle" font-size="22">🐣</text>')},
+      {id:'dice_cola', name:'Ice Cold Cola', tier:'Diamonds', cur:'d', price:150, svg:diceArt('#4fc3f7','#0277bd','#e1f5fe','#fff','<text x="32" y="40" text-anchor="middle" font-size="22">🧊</text>')},
+      {id:'dice_wood', name:'Wooden Case', tier:'Diamonds', cur:'d', price:100, svg:diceArt('#c67c3b','#7c4314','#ffd54f','#ffe082')},
+      {id:'dice_silver', name:'Silver', tier:'Diamonds', cur:'d', price:140, svg:diceArt('#eceff1','#78909c','#ffffff','#102a43')},
+      {id:'dice_earth', name:'Earth Power', tier:'Activity', cur:'d', price:160, svg:diceArt('#d7b17c','#8c6239','#ffe082','#ffe082','<text x="32" y="40" text-anchor="middle" font-size="20">👑</text>')},
+      {id:'dice_crystal', name:'Crystal', tier:'Premium', cur:'d', price:260, svg:diceArt('#e0b0ff','#7b1fa2','#f3e5f5','#fff','<text x="32" y="40" text-anchor="middle" font-size="20">💎</text>')},
+      {id:'dice_dessert', name:'Dessert', tier:'Diamonds', cur:'d', price:130, svg:diceArt('#8d4e3c','#4e2418','#ffdce5','#fff')},
+      {id:'dice_paint', name:'Paint', tier:'Activity', cur:'d', price:110, svg:diceArt('#fff8e1','#ffe082','#ff7043','#d81b60')},
+      {id:'dice_journey', name:'Journey', tier:'Diamonds', cur:'d', price:140, svg:diceArt('#29b6f6','#0069c0','#ffd54f','#fff')},
+      {id:'dice_castle', name:'Stone Castle', tier:'Premium', cur:'d', price:280, svg:diceArt('#ff7043','#bf360c','#ffe0b2','#ffe57f','<text x="32" y="40" text-anchor="middle" font-size="20">🏰</text>')},
+      {id:'dice_diamonds', name:'Diamonds', tier:'Premium', cur:'d', price:350, svg:diceArt('#ffd54f','#f57f17','#fff9c4','#fff','<text x="32" y="40" text-anchor="middle" font-size="22">💠</text>')},
+      {id:'dice_electronic', name:'Electronic', tier:'Premium', cur:'d', price:320, svg:diceArt('#00e5ff','#3d5afe','#84ffff','#fff','<text x="32" y="40" text-anchor="middle" font-size="20">⚡</text>')},
+      {id:'dice_molten', name:'Molten Fury', tier:'Premium', cur:'d', price:340, svg:diceArt('#ff3d00','#3e0000','#ff9e80','#ffe57f','<text x="32" y="40" text-anchor="middle" font-size="20">🔥</text>')},
+      {id:'dice_sapphire', name:'Sapphire', tier:'Premium', cur:'d', price:360, svg:diceArt('#ffe57f','#ffb300','#fffde7','#0277bd','<text x="32" y="40" text-anchor="middle" font-size="20">⭐</text>')},
+      {id:'dice_frost', name:'Frost', tier:'Premium', cur:'d', price:290, svg:diceArt('#80deea','#0097a7','#e0f7fa','#fff','<text x="32" y="40" text-anchor="middle" font-size="20">❄️</text>')},
+      {id:'dice_airdrop', name:'Airdrop', tier:'Premium', cur:'d', price:270, svg:diceArt('#2979ff','#d50000','#fff','#fff')},
+      {id:'dice_owl', name:'Owl', tier:'Premium', cur:'d', price:300, svg:diceArt('#a1887f','#4e342e','#ffe082','#fff','<text x="32" y="40" text-anchor="middle" font-size="20">🦉</text>')},
+      {id:'dice_starry', name:'Starry Sky', tier:'Featured', cur:'d', price:450, svg:diceArt('#311b92','#000051','#ffd54f','#ffe57f','<text x="32" y="40" text-anchor="middle" font-size="20">🌟</text>')}
+    ],
+    token: [
+      {id:'tok_classic', name:'Classic', tier:'All', cur:'free', price:0, svg:tokenArt('#ef5350','#b71c1c','#fff')},
+      {id:'tok_royal', name:'Royal Crown', tier:'Featured', cur:'d', price:250, svg:tokenArt('#ffd54f','#e65100','#fff8c4')},
+      {id:'tok_emerald', name:'Emerald Gem', tier:'Diamonds', cur:'d', price:120, svg:tokenArt('#26e69a','#00796b','#b2ffea')},
+      {id:'tok_lion', name:'Golden Lion', tier:'Premium', cur:'d', price:220, svg:tokenArt('#ffb300','#8d4e00','#ffe57f')},
+      {id:'tok_cyber', name:'Neon Cyber', tier:'Premium', cur:'d', price:240, svg:tokenArt('#00e5ff','#304ffe','#b2fffe')},
+      {id:'tok_lotus', name:'Crystal Lotus', tier:'Activity', cur:'d', price:140, svg:tokenArt('#f48fb1','#ad1457','#fce4ec')},
+      {id:'tok_frost', name:'Frost Star', tier:'Diamonds', cur:'d', price:160, svg:tokenArt('#81d4fa','#0277bd','#e1f5fe')},
+      {id:'tok_phoenix', name:'Phoenix Crest', tier:'Featured', cur:'d', price:320, svg:tokenArt('#ff7043','#bf360c','#ffe082')}
+    ],
+    bubble: [
+      {id:'bub_classic', name:'Classic', tier:'All', cur:'free', price:0, svg:bubbleArt('#4db6ac','#00796b','#b2dfdb')},
+      {id:'bub_mint', name:'Emerald Mint', tier:'Diamonds', cur:'d', price:90, svg:bubbleArt('#1de9b6','#00897b','#a7ffeb')},
+      {id:'bub_gold', name:'Golden Royal', tier:'Featured', cur:'d', price:220, svg:bubbleArt('#ffd54f','#f57f17','#fff9c4','#4a2500')},
+      {id:'bub_cyber', name:'Neon Cyber', tier:'Premium', cur:'d', price:180, svg:bubbleArt('#00e5ff','#3d5afe','#84ffff')},
+      {id:'bub_rose', name:'Rose Velvet', tier:'Diamonds', cur:'d', price:110, svg:bubbleArt('#f06292','#ad1457','#f8bbd0')},
+      {id:'bub_frost', name:'Frost Ice', tier:'Activity', cur:'d', price:130, svg:bubbleArt('#81d4fa','#0288d1','#e1f5fe')},
+      {id:'bub_flame', name:'Sunset Flame', tier:'Premium', cur:'d', price:190, svg:bubbleArt('#ff7043','#c62828','#ffe0b2')},
+      {id:'bub_vip', name:'Diamond VIP', tier:'Featured', cur:'d', price:280, svg:bubbleArt('#b388ff','#4a148c','#ede7f6')}
+    ],
+    theme: [
+      {id:'thm_classic', name:'Classic', tier:'All', cur:'free', price:0, board:{bg:'#1b3b6f',c1:'#118c4f',c2:'#f6c218',c3:'#e53935',c4:'#1e88e5'}, svg:boardArt('#1b3b6f','#16a34a','#eab308','#dc2626','#2563eb','#90caf9')},
+      {id:'thm_lucky', name:'Lucky Chest', tier:'Featured', cur:'d', price:320, board:{bg:'#7c5300',c1:'#16a34a',c2:'#fbbf24',c3:'#ef4444',c4:'#38bdf8'}, svg:boardArt('#b47b00','#16a34a','#fbbf24','#ef4444','#38bdf8','#ffe082')},
+      {id:'thm_cola', name:'Ice Cold Cola', tier:'Diamonds', cur:'d', price:180, board:{bg:'#0277bd',c1:'#26a69a',c2:'#ffee58',c3:'#ef5350',c4:'#29b6f6'}, svg:boardArt('#0288d1','#26a69a','#ffee58','#ef5350','#29b6f6','#b3e5fc')},
+      {id:'thm_indigo', name:'Indigo Wallpaper', tier:'Diamonds', cur:'d', price:160, board:{bg:'#3949ab',c1:'#43a047',c2:'#fdd835',c3:'#e53935',c4:'#1e88e5'}, svg:boardArt('#5c6bc0','#43a047','#fdd835','#e53935','#1e88e5','#c5cae9')},
+      {id:'thm_dessert', name:'Dessert', tier:'Diamonds', cur:'d', price:190, board:{bg:'#5d2e1f',c1:'#66bb6a',c2:'#ffd54f',c3:'#ef5350',c4:'#42a5f5'}, svg:boardArt('#5d2e1f','#66bb6a','#ffd54f','#ef5350','#42a5f5','#ffccbc')},
+      {id:'thm_paint', name:'Paint', tier:'Activity', cur:'d', price:150, board:{bg:'#8d5524',c1:'#2e7d32',c2:'#fbc02d',c3:'#c62828',c4:'#1565c0'}, svg:boardArt('#a66a38','#2e7d32','#fbc02d','#c62828','#1565c0','#ffe0b2')},
+      {id:'thm_cloudy', name:'Cloudy Sky', tier:'Diamonds', cur:'d', price:170, board:{bg:'#0288d1',c1:'#4caf50',c2:'#ffeb3b',c3:'#f44336',c4:'#2196f3'}, svg:boardArt('#4fc3f7','#4caf50','#ffeb3b','#f44336','#2196f3','#ffffff')},
+      {id:'thm_spring', name:'Letter from Spring', tier:'Premium', cur:'d', price:260, board:{bg:'#2e7d32',c1:'#43a047',c2:'#fdd835',c3:'#e53935',c4:'#29b6f6'}, svg:boardArt('#388e3c','#66bb6a','#fdd835','#ef5350','#29b6f6','#c8e6c9')},
+      {id:'thm_frost', name:'Frost', tier:'Premium', cur:'d', price:280, board:{bg:'#006064',c1:'#26a69a',c2:'#fff176',c3:'#ff7043',c4:'#29b6f6'}, svg:boardArt('#00838f','#26a69a','#fff176','#ff7043','#29b6f6','#e0f7fa')},
+      {id:'thm_marigold', name:'Marigold', tier:'Premium', cur:'d', price:270, board:{bg:'#6a1b9a',c1:'#43a047',c2:'#ffca28',c3:'#e53935',c4:'#1e88e5'}, svg:boardArt('#8e24aa','#43a047','#ffca28','#e53935','#1e88e5','#f3e5f5')},
+      {id:'thm_football', name:'Charming Football', tier:'Featured', cur:'d', price:340, board:{bg:'#1b5e20',c1:'#2e7d32',c2:'#ffd54f',c3:'#d32f2f',c4:'#1976d2'}, svg:boardArt('#2e7d32','#43a047','#ffd54f','#d32f2f','#1976d2','#a5d6a7')},
+      {id:'thm_tech', name:'Technology', tier:'Featured', cur:'d', price:390, board:{bg:'#0d1b3e',c1:'#00e676',c2:'#ffea00',c3:'#ff1744',c4:'#00e5ff'}, svg:boardArt('#0d1b3e','#00e676','#ffea00','#ff1744','#00e5ff','#80d8ff')}
+    ],
+    sticker: [
+      {id:'stk_wink', name:'Wink Star', tier:'All', cur:'free', price:0, svg:MALL_CATS[1].svg},
+      {id:'stk_laugh', name:'Happy Lol', tier:'Diamonds', cur:'d', price:60, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><path d="M20,25 Q24,21 28,25 M36,25 Q40,21 44,25" stroke="#4a2c00" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20,36 Q32,50 44,36 Z" fill="#fff" stroke="#4a2c00" stroke-width="2"/></svg>'},
+      {id:'stk_cool', name:'Boss Cool', tier:'Diamonds', cur:'d', price:80, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><rect x="14" y="22" width="16" height="9" rx="3" fill="#111"/><rect x="34" y="22" width="16" height="9" rx="3" fill="#111"/><line x1="30" y1="25" x2="34" y2="25" stroke="#111" stroke-width="2.5"/><path d="M24,42 Q32,47 40,40" stroke="#4a2c00" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>'},
+      {id:'stk_king', name:'King Crown', tier:'Premium', cur:'d', price:140, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="21" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><polygon points="18,20 24,8 32,16 40,8 46,20" fill="#ff9800" stroke="#fff59d" stroke-width="1.5"/><circle cx="25" cy="34" r="2.8" fill="#4a2c00"/><circle cx="39" cy="34" r="2.8" fill="#4a2c00"/><path d="M24,43 Q32,49 40,43" stroke="#4a2c00" stroke-width="2.5" fill="none"/></svg>'},
+      {id:'stk_fire', name:'Fire Streak', tier:'Premium', cur:'d', price:160, svg:'<svg viewBox="0 0 64 64"><path d="M32,8 C44,20 50,30 48,42 C46,52 39,57 32,57 C24,57 16,50 16,40 C16,30 22,22 28,16 C28,22 33,24 32,8 Z" fill="#ff5722" stroke="#ffe082" stroke-width="2"/><path d="M32,28 C38,34 40,42 36,48 C34,51 30,51 28,48 C25,43 27,35 32,28 Z" fill="#ffeb3b"/></svg>'},
+      {id:'stk_love', name:'Heart Eyes', tier:'Featured', cur:'d', price:180, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><text x="23" y="31" text-anchor="middle" font-size="14" fill="#e53935">❤️</text><text x="41" y="31" text-anchor="middle" font-size="14" fill="#e53935">❤️</text><path d="M22,40 Q32,50 42,40" stroke="#4a2c00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'}
+    ],
+    card: [
+      {id:'crd_classic', name:'Emerald Standard', tier:'All', cur:'free', price:0, svg:MALL_CATS[2].svg},
+      {id:'crd_gold', name:'Royal Gold VIP', tier:'Featured', cur:'d', price:300, svg:'<svg viewBox="0 0 76 56"><rect x="4" y="6" width="68" height="44" rx="8" fill="#ffb300" stroke="#fff8c4" stroke-width="2.5"/><rect x="9" y="11" width="58" height="34" rx="5" fill="#d87b00" opacity=".45"/><text x="38" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">GOLD VIP</text></svg>'},
+      {id:'crd_cyber', name:'Cyber Neon', tier:'Premium', cur:'d', price:240, svg:'<svg viewBox="0 0 76 56"><rect x="4" y="6" width="68" height="44" rx="8" fill="#1a237e" stroke="#00e5ff" stroke-width="2.5"/><text x="38" y="33" text-anchor="middle" font-size="13" font-weight="900" fill="#00e5ff">CYBER</text></svg>'},
+      {id:'crd_ruby', name:'Crimson Monarch', tier:'Premium', cur:'d', price:260, svg:'<svg viewBox="0 0 76 56"><rect x="4" y="6" width="68" height="44" rx="8" fill="#b71c1c" stroke="#ffd54f" stroke-width="2.5"/><text x="38" y="33" text-anchor="middle" font-size="12" font-weight="900" fill="#ffe57f">MONARCH</text></svg>'},
+      {id:'crd_jade', name:'Jade Emperor', tier:'Diamonds', cur:'d', price:180, svg:'<svg viewBox="0 0 76 56"><rect x="4" y="6" width="68" height="44" rx="8" fill="#00695c" stroke="#64ffda" stroke-width="2.5"/><text x="38" y="33" text-anchor="middle" font-size="13" font-weight="900" fill="#a7ffeb">JADE</text></svg>'},
+      {id:'crd_galaxy', name:'Galaxy Crown', tier:'Featured', cur:'d', price:350, svg:'<svg viewBox="0 0 76 56"><rect x="4" y="6" width="68" height="44" rx="8" fill="#4a148c" stroke="#ea80fc" stroke-width="2.5"/><text x="38" y="33" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">GALAXY</text></svg>'}
+    ],
+    ornament: [
+      {id:'orn_classic', name:'Classic Ring', tier:'All', cur:'free', price:0, svg:MALL_CATS[3].svg},
+      {id:'orn_crescent', name:'Golden Crescent', tier:'Featured', cur:'d', price:220, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#ffd54f" stroke-width="5"/><polygon points="32,3 36,12 28,12" fill="#ffe57f"/></svg>'},
+      {id:'orn_diamond', name:'Diamond Halo', tier:'Premium', cur:'d', price:260, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#80d8ff" stroke-width="5"/><polygon points="32,2 38,10 32,16 26,10" fill="#e1f5fe"/></svg>'},
+      {id:'orn_flame', name:'Phoenix Frame', tier:'Premium', cur:'d', price:240, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#ff6d00" stroke-width="5"/><circle cx="32" cy="8" r="5" fill="#ffd54f"/></svg>'},
+      {id:'orn_emerald', name:'Emerald Wreath', tier:'Diamonds', cur:'d', price:150, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#00e676" stroke-width="5"/><circle cx="32" cy="56" r="4" fill="#ffd54f"/></svg>'},
+      {id:'orn_imperial', name:'Imperial Crown', tier:'Featured', cur:'d', price:360, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="22" fill="none" stroke="#ffab00" stroke-width="5"/><polygon points="20,14 26,4 32,12 38,4 44,14" fill="#ffd54f"/></svg>'}
+    ],
+    uid: [
+      {id:'uid_classic', name:'Standard ID', tier:'All', cur:'free', price:0, svg:MALL_CATS[4].svg},
+      {id:'uid_gold', name:'Golden VIP ID', tier:'Featured', cur:'d', price:350, svg:'<svg viewBox="0 0 64 64"><path d="M32,6 L56,16 L52,44 L32,58 L12,44 L8,16 Z" fill="#f57f17" stroke="#fff59d" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">777</text></svg>'},
+      {id:'uid_royal', name:'Royal 888 ID', tier:'Premium', cur:'d', price:290, svg:'<svg viewBox="0 0 64 64"><path d="M32,6 L56,16 L52,44 L32,58 L12,44 L8,16 Z" fill="#4a148c" stroke="#ffd54f" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-weight="900" font-size="18" fill="#ffe57f">888</text></svg>'},
+      {id:'uid_pk', name:'Pakistan Star ID', tier:'Diamonds', cur:'d', price:190, svg:'<svg viewBox="0 0 64 64"><path d="M32,6 L56,16 L52,44 L32,58 L12,44 L8,16 Z" fill="#00695c" stroke="#a7ffeb" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">PK1</text></svg>'}
+    ],
+    pin: [
+      {id:'pin_classic', name:'Standard', tier:'All', cur:'free', price:0, svg:MALL_CATS[6].svg},
+      {id:'pin_gold', name:'Gold Top Pin', tier:'Featured', cur:'d', price:240, svg:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="48" height="28" rx="14" fill="#ffb300" stroke="#fff8c4" stroke-width="2.5"/><text x="32" y="37" text-anchor="middle" font-weight="900" font-size="15" fill="#fff">TOP 1</text></svg>'},
+      {id:'pin_neon', name:'Neon Top Pin', tier:'Premium', cur:'d', price:200, svg:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="48" height="28" rx="14" fill="#00b0ff" stroke="#e1f5fe" stroke-width="2.5"/><text x="32" y="37" text-anchor="middle" font-weight="900" font-size="15" fill="#fff">VIP</text></svg>'},
+      {id:'pin_king', name:'King Priority', tier:'Diamonds', cur:'d', price:150, svg:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="48" height="28" rx="14" fill="#c62828" stroke="#ffd54f" stroke-width="2.5"/><text x="32" y="37" text-anchor="middle" font-weight="900" font-size="14" fill="#ffe57f">KING</text></svg>'}
+    ],
+    vehicle: [
+      {id:'veh_classic', name:'Starter Ride', tier:'All', cur:'free', price:0, svg:MALL_CATS[7].svg},
+      {id:'veh_ferrari', name:'Crimson Supercar', tier:'Featured', cur:'d', price:480, svg:MALL_CATS[7].svg},
+      {id:'veh_gold', name:'Golden Phantom', tier:'Premium', cur:'d', price:520, svg:'<svg viewBox="0 0 72 56"><rect x="10" y="24" width="52" height="18" rx="7" fill="#ffb300" stroke="#fff8c4" stroke-width="2"/><circle cx="22" cy="43" r="6" fill="#212121" stroke="#ffe57f" stroke-width="2"/><circle cx="50" cy="43" r="6" fill="#212121" stroke="#ffe57f" stroke-width="2"/></svg>'},
+      {id:'veh_cyber', name:'Cyber Jet', tier:'Premium', cur:'d', price:420, svg:'<svg viewBox="0 0 72 56"><polygon points="8,36 30,16 64,28 56,42 16,42" fill="#00b0ff" stroke="#b3e5fc" stroke-width="2"/></svg>'}
+    ],
+    effect: [
+      {id:'eff_classic', name:'Classic Entry', tier:'All', cur:'free', price:0, svg:MALL_CATS[8].svg},
+      {id:'eff_royal', name:'Royal Gold Banner', tier:'Featured', cur:'d', price:300, svg:MALL_CATS[8].svg},
+      {id:'eff_lightning', name:'Thunder Flash', tier:'Premium', cur:'d', price:250, svg:'<svg viewBox="0 0 64 64"><polygon points="36,6 16,36 30,36 26,58 48,26 34,26" fill="#00e5ff" stroke="#fff" stroke-width="2"/></svg>'},
+      {id:'eff_dragon', name:'Dragon Flame', tier:'Diamonds', cur:'d', price:220, svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#ff3d00" stroke="#ffd54f" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="22">🐉</text></svg>'}
+    ]
+  };
+
+  const applyEquippedMallCosmetics = () => {
+    ensureMallState();
+    const th = (MALL_ITEMS.theme || []).find(x => x.id === S.mall.eq.theme);
+    if(th && th.board){
+      document.documentElement.style.setProperty('--mall-board-bg', th.board.bg);
+      const bd = $('board');
+      if(bd){
+        bd.style.background = th.board.bg;
+        bd.style.boxShadow = '0 0 0 4px ' + th.board.c2 + '88, 0 12px 32px rgba(0,0,0,.55)';
+      }
+    }
+  };
+  try{ applyEquippedMallCosmetics(); }catch(e){}
+
+  const getAllItems = () => Object.values(MALL_ITEMS).flat();
+
+  const renderMallHeader = () => {
+    const hd = $('mallHd');
+    const isHome = mallView === 'home';
+    const leftHtml = isHome
+      ? '<div class="mall-hd-l"><span style="font-weight:900;font-size:.98rem;color:#caffec;text-shadow:0 1px 4px rgba(0,0,0,.45)">🛍️ 123 Ludo Store</span></div>'
+      : `<div class="mall-hd-l">
+          <button class="mall-back" id="mallBack" aria-label="Back">←</button>
+          <button class="mall-ico-btn" id="mallHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+          <button class="mall-ico-btn" id="mallExch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M15 6l6 6-6 6"/></svg>Exchange</button>
+        </div>`;
+    const rightHtml = `<div class="mall-hd-r">
+        <div class="mall-gem-pill">${gemSvg}<span id="mallGemVal">${fmtL(S.gems||0)}</span><button class="mall-gem-plus" id="mallGemAdd" aria-label="Diamonds">+</button></div>
+        ${!isHome ? '<button class="mall-ico-btn" id="mallHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg></button>' : ''}
+        <button class="mall-x" id="mallClose" aria-label="Close">✖</button>
+      </div>`;
+    hd.innerHTML = leftHtml + rightHtml;
+    $('mallClose').onclick = () => $('mallM').style.display = 'none';
+    $('mallGemAdd').onclick = () => { $('mallM').style.display = 'none'; openShop('g'); };
+    if($('mallBack')) $('mallBack').onclick = () => { mallView = 'home'; renderMall(); };
+    if($('mallHist')) $('mallHist').onclick = () => showMallHistory();
+    if($('mallExch')) $('mallExch').onclick = () => showMallExchange();
+    if($('mallHelp')) $('mallHelp').onclick = () => showMallHelp();
+  };
+
+  const renderMall = () => {
+    ensureMallState();
+    renderMallHeader();
+    const tabsEl = $('mallTabs');
+    const fltsEl = $('mallFlts');
+    const bodyEl = $('mallBody');
+
+    if(mallView === 'home'){
+      tabsEl.style.display = 'none';
+      fltsEl.style.display = 'none';
+      bodyEl.innerHTML = '<div class="mall-home-grid">' + MALL_CATS.map(c =>
+        `<div class="mall-shelf-card" data-mcat="${c.id}">
+          <div class="mall-shelf-glow"></div>
+          <div class="mall-shelf-art">${c.svg}</div>
+          <div class="mall-shelf-ledge"></div>
+          <div class="mall-shelf-lbl">${c.label}</div>
+        </div>`
+      ).join('') + '</div>';
+      bodyEl.querySelectorAll('.mall-shelf-card').forEach(el => {
+        el.onclick = () => {
+          const cid = el.dataset.mcat;
+          mallFilter = 'All';
+          if(cid === 'ludo'){ mallView = 'ludo'; mallLudoTab = 'dice'; }
+          else if(cid === 'theme'){ mallView = 'ludo'; mallLudoTab = 'theme'; }
+          else { mallView = 'sub'; mallSubCat = cid; }
+          renderMall();
+        };
+      });
+      return;
+    }
+
+    if(mallView === 'ludo'){
+      tabsEl.style.display = 'grid';
+      const TABS = [
+        {id:'dice', lbl:'Dice', svg:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>'},
+        {id:'token', lbl:'Token', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>'},
+        {id:'bubble', lbl:'Bubble', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v10H8l-4 4V6z"/></svg>'},
+        {id:'theme', lbl:'Theme', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>'}
+      ];
+      tabsEl.innerHTML = TABS.map(t => `<button class="mall-tab ${mallLudoTab===t.id?'on':''}" data-ltab="${t.id}">${t.svg}<span>${t.lbl}</span></button>`).join('');
+      tabsEl.querySelectorAll('.mall-tab').forEach(b => b.onclick = () => { mallLudoTab = b.dataset.ltab; mallFilter = 'All'; renderMall(); });
+    } else {
+      tabsEl.style.display = 'none';
+    }
+
+    const activeCat = mallView === 'ludo' ? mallLudoTab : mallSubCat;
+    const catTitle = mallView === 'ludo'
+      ? (mallLudoTab.charAt(0).toUpperCase() + mallLudoTab.slice(1))
+      : ((MALL_CATS.find(c=>c.id===mallSubCat)||{}).label || 'Store');
+
+    fltsEl.style.display = 'flex';
+    const FLTS = ['All','Diamonds','Activity','Premium','Featured'];
+    fltsEl.innerHTML = FLTS.map(f => `<button class="mall-flt ${mallFilter===f?'on':''}" data-flt="${f}">${f}</button>`).join('');
+    fltsEl.querySelectorAll('.mall-flt').forEach(b => b.onclick = () => { mallFilter = b.dataset.flt; renderMall(); });
+
+    const list = (MALL_ITEMS[activeCat] || []).filter(it => mallFilter === 'All' || it.tier === mallFilter);
+    const cols = (activeCat === 'theme' || mallView === 'sub') ? 3 : 4;
+    const eqKey = activeCat;
+    const eqId = S.mall.eq[eqKey];
+
+    let gridHtml = `<div class="mall-ribbon"><div class="mall-ribbon-box">${catTitle}</div></div>`;
+    gridHtml += `<div class="mall-cat-grid ${cols===3?'cols3':''}">`;
+    list.forEach((it, idx) => {
+      const isOwned = S.mall.owned.includes(it.id) || it.price === 0;
+      const isEq = eqId === it.id;
+      const cls = it.tier === 'Premium' ? 'prem' : (it.tier === 'Featured' ? 'feat' : '');
+      const statusHtml = isEq
+        ? '<div class="mall-item-chk">✓</div>'
+        : (isOwned
+            ? '<div class="mall-item-price own">Owned</div>'
+            : `<div class="mall-item-price">${it.cur==='c'?coinSvg:gemSvg} ${it.price}</div>`);
+      gridHtml += `<div class="mall-item ${cls} ${isEq?'eq':''}" data-iid="${it.id}">
+        <div class="mall-item-name">${it.name}</div>
+        <div class="mall-item-art">${it.svg}</div>
+        ${statusHtml}
+      </div>`;
+      if((idx + 1) % cols === 0 || idx === list.length - 1){
+        gridHtml += '<div class="mall-shelf-row-bg"></div>';
+      }
+    });
+    if(!list.length) gridHtml += '<div style="grid-column:1/-1;text-align:center;padding:30px 10px;color:#caffec;font-weight:700">Is filter mein abhi koi item nahi</div>';
+    gridHtml += '</div>';
+    bodyEl.innerHTML = gridHtml;
+
+    bodyEl.querySelectorAll('.mall-item').forEach(el => {
+      el.onclick = () => openMallItemPop(activeCat, el.dataset.iid);
+    });
+  };
+
+  const openMallItemPop = (cat, iid) => {
+    const it = (MALL_ITEMS[cat] || []).find(x => x.id === iid);
+    if(!it) return;
+    const isOwned = S.mall.owned.includes(it.id) || it.price === 0;
+    const isEq = S.mall.eq[cat] === it.id;
+    const pop = $('mallPop'), card = $('mallPopCard');
+    card.innerHTML = `
+      <div style="font-weight:900;font-size:1.05rem;color:#fff7c2">${it.name}</div>
+      <div style="font-size:.75rem;color:#b8ffe6;margin-top:2px">${it.tier} • 123 Ludo Exclusive</div>
+      <div class="mall-pop-art">${it.svg}</div>
+      ${isEq
+        ? '<div style="font-weight:900;color:#92ffbe;margin-bottom:8px">✓ Abhi Equipped Hai</div>'
+        : isOwned
+          ? `<button class="mall-pop-btn" id="mActBtn">✓ Equip Karein</button>`
+          : `<button class="mall-pop-btn" id="mActBtn">${it.cur==='c'?coinSvg:gemSvg} Buy Karein (${it.price})</button>`
+      }
+      <button class="mall-pop-btn sec" id="mClsPop">Band Karein</button>`;
+    pop.classList.add('on');
+    $('mClsPop').onclick = () => pop.classList.remove('on');
+    if($('mActBtn')){
+      $('mActBtn').onclick = () => {
+        if(isOwned){
+          S.mall.eq[cat] = it.id;
+          save(); applyEquippedMallCosmetics();
+          pop.classList.remove('on'); renderMall();
+          if(typeof toast==='function') toast(it.name + ' equip ho gaya!');
+        } else {
+          const bal = it.cur === 'c' ? (S.coins||0) : (S.gems||0);
+          if(bal < it.price){
+            pop.classList.remove('on');
+            if(typeof toast==='function') toast((it.cur==='c'?'Coins':'Diamonds') + ' kam hain!');
+            return;
+          }
+          if(it.cur === 'c') S.coins -= it.price; else S.gems = Math.max(0, (S.gems||0) - it.price);
+          if(!S.mall.owned.includes(it.id)) S.mall.owned.push(it.id);
+          S.mall.eq[cat] = it.id;
+          S.mall.hist.unshift({name:it.name, price:it.price, cur:it.cur, ts:Date.now()});
+          if(S.mall.hist.length > 30) S.mall.hist.length = 30;
+          save(); applyEquippedMallCosmetics();
+          if(typeof homeStats==='function') homeStats();
+          pop.classList.remove('on'); renderMall();
+          if(typeof toast==='function') toast('🎉 ' + it.name + ' kharid kar equip ho gaya!');
+        }
+      };
+    }
+  };
+
+  const showMallHistory = () => {
+    const pop = $('mallPop'), card = $('mallPopCard');
+    const h = S.mall.hist || [];
+    card.innerHTML = `<div style="font-weight:900;font-size:1rem;margin-bottom:8px">📜 Purchase History</div>
+      <div style="max-height:220px;overflow-y:auto;text-align:left;font-size:.8rem;display:flex;flex-direction:column;gap:6px">
+        ${h.length ? h.map(x=>`<div style="background:rgba(0,0,0,.25);padding:7px 10px;border-radius:10px;display:flex;justify-content:space-between"><b>${x.name}</b><span>-${x.price} ${x.cur==='c'?'🪙':'💎'}</span></div>`).join('') : '<div style="text-align:center;color:#caffec;padding:16px">Abhi tak koi item nahi kharida</div>'}
+      </div>
+      <button class="mall-pop-btn sec" id="mClsPop">Band Karein</button>`;
+    pop.classList.add('on');
+    $('mClsPop').onclick = () => pop.classList.remove('on');
+  };
+
+  const showMallExchange = () => {
+    const pop = $('mallPop'), card = $('mallPopCard');
+    card.innerHTML = `<div style="font-weight:900;font-size:1rem;margin-bottom:6px">🔄 Coins → Diamonds Exchange</div>
+      <div style="font-size:.8rem;color:#caffec;margin-bottom:10px">1,000 Coins badlein 10 Diamonds ke liye</div>
+      <button class="mall-pop-btn" id="mExGo">🪙 1,000 → 💎 10 Badlein</button>
+      <button class="mall-pop-btn sec" id="mClsPop">Band Karein</button>`;
+    pop.classList.add('on');
+    $('mClsPop').onclick = () => pop.classList.remove('on');
+    $('mExGo').onclick = () => {
+      if((S.coins||0) < 1000){ if(typeof toast==='function') toast('Kam az kam 1,000 Coins chahiye'); return; }
+      S.coins -= 1000; S.gems = (S.gems||0) + 10;
+      save(); if(typeof homeStats==='function') homeStats();
+      pop.classList.remove('on'); renderMallHeader();
+      if(typeof toast==='function') toast('💎 +10 Diamonds mil gaye!');
+    };
+  };
+
+  const showMallHelp = () => {
+    const pop = $('mallPop'), card = $('mallPopCard');
+    card.innerHTML = `<div style="font-weight:900;font-size:1rem;margin-bottom:6px">❓ 123 Ludo Store Guide</div>
+      <p style="font-size:.82rem;line-height:1.45;color:#e0fff3;margin:0 0 10px">Yahan se aap Dice, Token, Chat Bubble, Board Theme, Stickers, Profile Card, Ornament, Unique ID, Royal Vehicle aur Entry Effects kharid kar equip kar sakte hain.</p>
+      <button class="mall-pop-btn sec" id="mClsPop">Samajh Aa Gaya</button>`;
+    pop.classList.add('on');
+    $('mClsPop').onclick = () => pop.classList.remove('on');
+  };
+
+  window.openMall = (startView) => {
+    if(typeof needLogin === 'function' && needLogin()) return;
+    mallView = startView || 'home';
+    mallFilter = 'All';
+    renderMall();
+    $('mallM').style.display = 'flex';
+  };
+
+  // Rebind Home top-right Cart button to open the new Store instead of Diamond/Coins shop
+  if($('cart')) $('cart').onclick = () => window.openMall('home');
+})();
+</script>
+<style id="rulesCss">
+#rulesM{z-index:9998!important;background:rgba(0,0,0,.76)!important;padding:12px!important}
+.rul-w{width:min(94vw,400px);max-height:84dvh;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#f4faf7;border:3px solid #82f3c8;box-shadow:0 18px 46px rgba(0,0,0,.65);color:#1f3d33}
+.rul-hd{background:linear-gradient(180deg,#3cd69e,#1ba875);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:center;position:relative;font-size:1.25rem;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.25)}
+.rul-x{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:#fff;font-size:1rem;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.rul-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#cbe3da;border-bottom:2px solid #b5d4c8;flex:none}
+.rul-tab{border:0;background:transparent;color:#4a6b5f;padding:10px 4px;font-size:.86rem;font-weight:800;cursor:pointer}
+.rul-tab.on{background:#fff;color:#1b8c62;box-shadow:inset 0 3px 0 #26c289}
+.rul-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.rul-card{background:#e7f4ef;border:1.5px solid #cde7dd;border-radius:12px;overflow:hidden}
+.rul-ct{background:#d8ede5;color:#4d6b61;font-size:.78rem;font-weight:900;letter-spacing:.4px;text-align:center;padding:7px 8px;text-transform:uppercase}
+.rul-art{background:#c8dfd7;padding:8px;display:flex;justify-content:center}
+.rul-art svg{width:100%;max-width:340px;height:auto;border-radius:8px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rul-txt{padding:9px 11px;font-size:.78rem;line-height:1.42;color:#355248;font-weight:700}
+</style>
+
+<div class="ov" id="rulesM">
+ <div class="rul-w">
+  <div class="rul-hd">Rules<button class="rul-x" id="rulClose" aria-label="Close">✖</button></div>
+  <div class="rul-tabs" id="rulTabs"></div>
+  <div class="rul-body" id="rulBody"></div>
+ </div>
+</div>
+
+<script id="rulesJs">
+(function(){
+  let curRTab = 'arrow';
+  const boardBgSvg = (inner) => `<svg viewBox="0 0 300 135"><rect width="300" height="135" fill="#d9d9d9"/>
+    <rect x="0" y="0" width="110" height="135" fill="#a88b0e"/><rect x="190" y="0" width="110" height="135" fill="#167c2c"/>
+    <circle cx="55" cy="68" r="46" fill="#8b7208" opacity=".45"/><circle cx="245" cy="68" r="46" fill="#0d591d" opacity=".45"/>
+    <g stroke="#555" stroke-width="1" fill="#e5e5e5">
+      <rect x="110" y="5" width="26" height="25"/><rect x="136" y="5" width="28" height="25" fill="#d9b412"/><rect x="164" y="5" width="26" height="25"/>
+      <rect x="110" y="30" width="26" height="25"/><rect x="136" y="30" width="28" height="25" fill="#d9b412"/><rect x="164" y="30" width="26" height="25" fill="#999"/>
+      <rect x="110" y="55" width="26" height="25"/><rect x="136" y="55" width="28" height="25" fill="#d9b412"/><rect x="164" y="55" width="26" height="25"/>
+      <rect x="110" y="80" width="26" height="25" fill="#d9b412"/><rect x="136" y="80" width="28" height="25" fill="#d9b412"/><rect x="164" y="80" width="26" height="25"/>
+      <rect x="110" y="105" width="26" height="25"/><rect x="136" y="105" width="28" height="25"/><rect x="164" y="105" width="26" height="25"/>
+    </g>
+    <path d="M123,115 V127 Q123,132 138,132 H164 Q177,132 177,120 V112" fill="none" stroke="#333" stroke-width="1.8"/>
+    <polygon points="174,114 180,114 177,106" fill="#333"/>
+    ${inner}
+  </svg>`;
+
+  const RULES_DATA = {
+    arrow: [
+      {t:'MOVING OUT OF NEST', txt:'A takeoff will take place when you roll a six. Rolling a six also gives you an extra turn to roll the dice.', svg: boardBgSvg(`
+        <circle cx="52" cy="64" r="14" fill="#ffd54f" stroke="#fff" stroke-width="2"/>
+        <circle cx="123" cy="92" r="13" fill="#ffd54f" stroke="#fff" stroke-width="2.5"/>
+        <path d="M62,76 Q90,98 108,92" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="104,87 113,92 104,97" fill="#fff"/>
+        <rect x="92" y="14" width="44" height="44" rx="10" fill="#fff" stroke="#eab308" stroke-width="3"/>
+        <circle cx="104" cy="26" r="3.5" fill="#333"/><circle cx="124" cy="26" r="3.5" fill="#333"/>
+        <circle cx="104" cy="36" r="3.5" fill="#333"/><circle cx="124" cy="36" r="3.5" fill="#333"/>
+        <circle cx="104" cy="46" r="3.5" fill="#333"/><circle cx="124" cy="46" r="3.5" fill="#333"/>
+      `)},
+      {t:'WINNING THE GAME', txt:'You win when all of your four tokens reach the end first.', svg:`<svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#b89812"/><rect x="195" y="0" width="105" height="120" fill="#187e2e"/><polygon points="110,18 190,18 150,58" fill="#d93829"/><polygon points="110,18 110,98 150,58" fill="#1e6fd9"/><polygon points="190,18 190,98 150,58" fill="#189c42"/><polygon points="110,98 190,98 150,58" fill="#f0c418"/><circle cx="150" cy="48" r="9" fill="#ffd54f" stroke="#fff" stroke-width="1.5"/><circle cx="140" cy="56" r="9" fill="#ffd54f" stroke="#fff" stroke-width="1.5"/><circle cx="160" cy="56" r="9" fill="#ffd54f" stroke="#fff" stroke-width="1.5"/><rect x="108" y="66" width="96" height="32" rx="8" fill="#f5c227" stroke="#9a6400" stroke-width="2.5"/><text x="156" y="88" text-anchor="middle" font-weight="900" font-size="16" fill="#fff">WINNER</text></svg>`},
+      {t:'REWARD OF KILLING', txt:'Tokens of different colors can kill each other. You will get an EXTRA TURN to roll the dice if you kill an opponent\'s token.', svg:`<svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#1c5bb8"/><rect x="190" y="0" width="110" height="120" fill="#a8231a"/><rect x="0" y="65" width="110" height="55" fill="#b8960c"/><rect x="190" y="65" width="110" height="55" fill="#187e2e"/><circle cx="75" cy="75" r="12" fill="#ffd54f" stroke="#fff" stroke-width="2"/><path d="M88,75 Q165,78 215,34" fill="none" stroke="#fff" stroke-width="3"/><polygon points="210,32 220,28 217,39" fill="#fff"/><text x="115" y="42" font-weight="900" font-size="22" fill="#ffe57f" stroke="#7a4200" stroke-width="1">+1</text></svg>`},
+      {t:'GENERAL ARROW', txt:'If a token lands on the arrow tail, it\'ll move to the arrow head and you\'ll get an extra dice roll.\nNote: If you kill a token on the arrow tail or arrow head directly after moving through the arrow, you can only get 1 extra dice roll.', svg: boardBgSvg(`
+        <line x1="170" y1="30" x2="205" y2="5" stroke="#222" stroke-width="3"/>
+        <polygon points="198,3 208,3 206,12" fill="#222"/>
+        <circle cx="170" cy="30" r="11" fill="#ffd54f" stroke="#fff" stroke-width="2"/>
+        <circle cx="200" cy="12" r="11" fill="#ffd54f" stroke="#fff" stroke-width="2" opacity=".75"/>
+      `)},
+      {t:'ARRIVAL ARROW', txt:'A token can move to the ending track through the arrival arrow only if the token color is the same as that of the square the arrow points to.', svg:`<svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#1c5bb8"/><rect x="190" y="0" width="110" height="120" fill="#a8231a"/><rect x="0" y="62" width="110" height="58" fill="#b8960c"/><rect x="190" y="62" width="110" height="58" fill="#187e2e"/><rect x="18" y="42" width="60" height="22" fill="#1e88e5"/><rect x="210" y="42" width="75" height="22" fill="#22a848"/><circle cx="38" cy="74" r="11" fill="#ffd54f" stroke="#fff" stroke-width="2"/><path d="M26,74 Q16,60 28,48" fill="none" stroke="#222" stroke-width="2.2"/><circle cx="255" cy="40" r="11" fill="#4ade80" stroke="#fff" stroke-width="2"/><path d="M268,40 Q282,52 268,62" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`},
+      {t:'TEMPORARY SAFE SQUARES', txt:'You can move through the arrow even when there are two or more tokens of opponents on the arrow tail or arrow head, and no tokens will be killed. When there is only one token on the arrow tail or arrowhead, you can kill it.', svg: boardBgSvg(`
+        <circle cx="177" cy="42" r="11" fill="#ffd54f" stroke="#fff" stroke-width="2"/>
+        <circle cx="174" cy="92" r="11" fill="#4ade80" stroke="#fff" stroke-width="2"/>
+        <circle cx="182" cy="92" r="11" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+        <path d="M164,45 Q148,68 164,88" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <polygon points="160,86 168,90 164,81" fill="#fff"/>
+      `)},
+      {t:'SAFE SQUARES', txt:'Tokens on the start squares and star squares are protected and cannot be killed.', svg:`<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#187e2e"/><rect x="18" y="25" width="34" height="34" rx="6" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><text x="35" y="48" text-anchor="middle" font-size="18">🌐</text><rect x="85" y="25" width="34" height="34" rx="6" fill="#6b7280" stroke="#fff" stroke-width="2.5"/><text x="102" y="48" text-anchor="middle" font-size="18" fill="#fff">★</text><rect x="180" y="25" width="34" height="34" rx="6" fill="#1e88e5" stroke="#fff" stroke-width="2.5"/><text x="197" y="48" text-anchor="middle" font-size="18">🌐</text><rect x="245" y="25" width="34" height="34" rx="6" fill="#6b7280" stroke="#fff" stroke-width="2.5"/><text x="262" y="48" text-anchor="middle" font-size="18" fill="#fff">★</text></svg>`},
+      {t:'PUNISHMENT OF ROLLING THREE CONSECUTIVE SIX', txt:'If you roll a six three times then your turn ends, remember to reset after the third time you roll a six.', svg:`<svg viewBox="0 0 300 100"><rect width="300" height="100" fill="#167c2c"/><rect x="60" y="14" width="180" height="72" rx="12" fill="#f5c227" stroke="#7c4800" stroke-width="3"/><rect x="75" y="28" width="42" height="42" rx="8" fill="#fff" stroke="#ccc"/><rect x="129" y="28" width="42" height="42" rx="8" fill="#fff" stroke="#ccc"/><rect x="183" y="28" width="42" height="42" rx="8" fill="#fff" stroke="#ccc"/><text x="96" y="55" text-anchor="middle" font-weight="900" font-size="18" fill="#222">6</text><text x="150" y="55" text-anchor="middle" font-weight="900" font-size="18" fill="#222">6</text><text x="204" y="55" text-anchor="middle" font-weight="900" font-size="18" fill="#dc2626">✖</text></svg>`},
+      {t:'MOVING TO THE ENDING TRACK', txt:'On the ending track, you can proceed only when the point is equal or is less than the distance from the end.', svg:`<svg viewBox="0 0 300 110"><rect width="300" height="110" fill="#187e2e"/><rect x="95" y="10" width="46" height="90" fill="#f0c418" stroke="#fff" stroke-width="2"/><circle cx="118" cy="76" r="12" fill="#ffd54f" stroke="#fff" stroke-width="2"/><path d="M118,60 V26" stroke="#fff" stroke-width="4" stroke-linecap="round"/><polygon points="110,30 126,30 118,18" fill="#fff"/><rect x="165" y="14" width="38" height="38" rx="8" fill="#fff" stroke="#22c55e" stroke-width="3"/><text x="184" y="39" text-anchor="middle" font-weight="900" font-size="16" fill="#222">2</text><text x="216" y="40" font-size="22">✅</text><rect x="165" y="60" width="38" height="38" rx="8" fill="#fff" stroke="#ef4444" stroke-width="3"/><text x="184" y="85" text-anchor="middle" font-weight="900" font-size="16" fill="#222">3</text><text x="216" y="86" font-size="22">❌</text></svg>`}
+    ],
+    classic: [
+      {t:'MOVING OUT OF NEST', txt:'Roll a 6 to bring a token out of the nest. Rolling a 6 also gives you an extra turn.', svg:''},
+      {t:'SAFE SQUARES & KILLING', txt:'Start squares and Star squares are safe. Landing on an opponent token on any other square sends it back to nest and grants an extra roll.', svg:''},
+      {t:'WINNING THE GAME', txt:'Bring all 4 tokens to the center triangle with exact rolls first to win.', svg:''}
+    ],
+    quick: [
+      {t:'FAST START', txt:'All 4 tokens start ready, with 1 token already out on the board.', svg:''},
+      {t:'ONE KILL TO UNLOCK', txt:'Capture at least 1 opponent token before your tokens can enter the final home track.', svg:''},
+      {t:'FIRST TOKEN WINS', txt:'The first player to get 1 token to the center wins immediately!', svg:''}
+    ],
+    master: [
+      {t:'CLASSIC + KILL TO UNLOCK', txt:'Roll 6 to exit the nest. You must capture at least 1 opponent token before entering your final colored home track.', svg:''},
+      {t:'WINNING THE GAME', txt:'Get all 4 tokens to the center triangle first to win.', svg:''}
+    ]
+  };
+
+  const renderRulesModal = () => {
+    const TABS = [{id:'classic',l:'Classic'},{id:'arrow',l:'Arrow'},{id:'quick',l:'Quick'},{id:'master',l:'Master'}];
+    $('rulTabs').innerHTML = TABS.map(t=>`<button class="rul-tab ${curRTab===t.id?'on':''}" data-rt="${t.id}">${t.l}</button>`).join('');
+    $('rulTabs').querySelectorAll('.rul-tab').forEach(b=>b.onclick=()=>{curRTab=b.dataset.rt;renderRulesModal()});
+    const cards = RULES_DATA[curRTab] || RULES_DATA.arrow;
+    $('rulBody').innerHTML = cards.map(c=>`
+      <div class="rul-card">
+        <div class="rul-ct">${c.t}</div>
+        ${c.svg ? `<div class="rul-art">${c.svg}</div>` : ''}
+        <div class="rul-txt">${c.txt.replace(/\n/g,'<br>')}</div>
+      </div>`).join('');
+  };
+
+  window.openRulesModal = (tab) => {
+    curRTab = (['classic','arrow','quick','master'].includes(tab)) ? tab : (typeof variant!=='undefined'&&['classic','arrow','quick','master'].includes(variant)?variant:'arrow');
+    renderRulesModal();
+    $('rulesM').style.display = 'flex';
+  };
+  $('rulClose').onclick = () => $('rulesM').style.display = 'none';
+  if($('modeRulesBtn')) $('modeRulesBtn').onclick = (e) => { e.stopPropagation(); window.openRulesModal((typeof cfg!=='undefined'&&cfg.v)?cfg.v:'arrow'); };
 })();
 </script>
 </body>

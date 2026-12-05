@@ -1087,7 +1087,8 @@ button:active{transform:scale(.96)}
   <button class="tl sm" data-soon="Tournament" style="background:linear-gradient(160deg,#a855f7,#6d28d9)"><i>🏆</i>Tournament</button>
   <button class="tl sm" data-m="2" style="background:linear-gradient(160deg,#38bdf8,#0369a1)"><i>📱</i>Private&amp;Local</button>
   <button class="tl sm" data-soon="VIP Room" style="background:linear-gradient(160deg,#fb7185,#be123c)"><i>👑</i>VIP Room</button></div>
- <div id="liveVs"><div class="lvh"><span>⚔️ LIVE MATCHES</span><span class="lvcnt"><i></i>0 Live</span></div><div class="lvl"><div class="lvemp">Abhi koi live match nahi chal raha</div></div></div>
+ <div id="liveVs"><div class="lvh"><span>⚔️ LIVE MATCHES</span><span class="lvcnt"><i></i>0 Live</span></div><div class="lvl"><div class="lvemp">Abhi koi live match nahi chal raha</div></div>
+ <div id="adBannerSlot" style="display:none;margin:8px auto 2px;max-width:340px;min-height:52px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);align-items:center;justify-content:center;font-size:.76rem;color:#cfe2ff;overflow:hidden"></div></div>
 </div>
 <div class="nav"><button id="navEv"><i>🎁</i>Events</button><button id="navVd"><i><svg viewBox="1 6 46 36" width="1.15em" height="0.9em" style="margin:.1em 0"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5a"/><stop offset="1" stop-color="#d4141c"/></linearGradient></defs><rect x="3" y="9" width="42" height="30" rx="10" fill="url(#vg)" stroke="#fff" stroke-width="2.5"/><path d="M20 17.5v13l11-6.5z" fill="#fff"/><rect x="8" y="12" width="32" height="6" rx="3" fill="#fff" opacity=".18"/></svg></i>Video</button><button id="navBt"><i><svg viewBox="0 0 64 64" width="76%" height="76%" aria-hidden="true" style="display:block;overflow:visible"><defs><linearGradient id="btBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d7e4f2"/><stop offset="1" stop-color="#7c93ad"/></linearGradient><linearGradient id="btGd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc528"/><stop offset="1" stop-color="#b86b00"/></linearGradient><linearGradient id="btSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b63"/><stop offset=".55" stop-color="#d61c24"/><stop offset="1" stop-color="#7a0a12"/></linearGradient></defs><g stroke="#2a1608" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 10l30 30l-5 5L8 16z" fill="url(#btBl)"/><path d="M52 10L22 40l5 5L56 16z" fill="url(#btBl)"/><path d="M36 42l10-10l3 3l-10 10z" fill="url(#btGd)"/><path d="M28 42L18 32l-3 3l10 10z" fill="url(#btGd)"/><path d="M44 42l9 9l-3 3l-9-9z" fill="#6b3b18"/><path d="M20 42l-9 9l3 3l9-9z" fill="#6b3b18"/><circle cx="53" cy="53" r="3.5" fill="url(#btGd)"/><circle cx="11" cy="53" r="3.5" fill="url(#btGd)"/></g><path d="M32 16l15 6v12c0 10.5-6.4 17.5-15 21c-8.6-3.5-15-10.5-15-21V22z" fill="url(#btSh)" stroke="url(#btGd)" stroke-width="3.2" stroke-linejoin="round"/><path d="M32 23l2.9 5.9l6.5.9l-4.7 4.6l1.1 6.5L32 37.8l-5.8 3.1l1.1-6.5l-4.7-4.6l6.5-.9z" fill="url(#btGd)" stroke="#7a3e00" stroke-width="1.2" stroke-linejoin="round"/><path d="M21 23.5L32 19l9 3.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg></i>Battle</button><button id="navCh"><i><svg viewBox="0 0 48 48" width="76%" height="76%" aria-hidden="true"><defs><linearGradient id="agG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25f4ee"/><stop offset="50%" stop-color="#7a3cff"/><stop offset="100%" stop-color="#fe2c55"/></linearGradient></defs><rect x="4" y="6" width="40" height="36" rx="10" fill="url(#agG)" stroke="#fff" stroke-width="2.6"/><path d="M4 16h40M14 6l6 10M28 6l6 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M20 21v13l11-6.5z" fill="#fff"/></svg></i>AGPS</button><button id="navSo"><i>👥</i>Social<b class="nb" id="nbS"></b></button></div>
 <div id="toast"></div></div>
@@ -1120,7 +1121,7 @@ button:active{transform:scale(.96)}
 <path d="M16,164 L76,156 L76,198 L16,214 L36,189Z" fill="url(#wrt)" class="wtl"/><path d="M344,164 L284,156 L284,198 L344,214 L324,189Z" fill="url(#wrt)" class="wtl"/>
 <path id="wrb" d="M70,154 Q180,118 290,154 L290,196 Q180,160 70,196Z" fill="url(#wrw)" stroke="#fff3" stroke-width="2"/>
 <path d="M70,154 Q180,118 290,154" fill="none" stroke="#ffb0a0" stroke-width="3" opacity=".8"/>
-<text id="wtx" x="180" y="172" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" stroke="#8c1119" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-family="'Trebuchet MS',system-ui,sans-serif">You Win</text></svg><div id="wr"></div><div id="wb"><button id="wback" type="button">Back</button><button id="again" type="button">Play Again</button></div></div></div>
+<text id="wtx" x="180" y="172" text-anchor="middle" font-size="44" font-weight="900" fill="#fff" stroke="#8c1119" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-family="'Trebuchet MS',system-ui,sans-serif">You Win</text></svg><div id="wr"></div><button id="wAdBtn" type="button" style="display:none;width:100%;margin:4px 0 6px;padding:12px 14px;border:0;border-radius:16px;font-family:inherit;font-weight:900;font-size:1.1rem;cursor:pointer;background:linear-gradient(#ffe36e,#f09b0a);color:#5c2800;box-shadow:0 4px 0 #a86400,0 8px 14px #0005">🎬 Watch Ad (+50 🪙)</button><div id="wb"><button id="wback" type="button">Back</button><button id="again" type="button">Play Again</button></div></div></div>
 <div class="ov" id="socP"><div class="evw"><div class="evh">🌍 Social<button class="spx" id="soX" aria-label="Band">✖</button></div>
 <div class="spb"><textarea id="soT" maxlength="300" placeholder="Apni post likhein..."></textarea><div class="spr"><label class="gb" style="flex:none;padding:6px 12px;cursor:pointer">📷 Photo<input type="file" id="soF" accept="image/*" hidden></label><span id="soI" style="flex:1;font-size:.8rem;color:#d6fff0"></span><button class="gb y" id="soP" style="flex:none;padding:6px 16px">Post</button></div></div>
 <div id="soL"></div></div></div>
@@ -1715,6 +1716,19 @@ function exitToHome(){
 window.exitToHome=exitToHome;
 $('wback').onclick=exitToHome;
 function showWin(p){
+  try{
+    const wb=$('wAdBtn');
+    if(wb){
+      const left=AD_MAX-(dtGet().ads||0);
+      wb.style.display=left>0?'block':'none';
+      wb.disabled=false;
+      wb.textContent='🎬 Watch Ad (+'+AD_COINS+' 🪙)';
+      wb.onclick=()=>{
+        if(wb.disabled)return;
+        adCard(()=>{wb.disabled=true;wb.textContent='✅ +'+AD_COINS+' 🪙 Claimed';});
+      };
+    }
+  }catch(e){}
   const coinsMode=coinGame(),meSeat=ONL?mySeat:3,meWon=(coinsMode||mode===1)?p===meSeat:true;
   const w=$('win');w.classList.toggle('lose',!meWon);
   const tx=$('wtx');tx.textContent=(coinsMode||mode===1)?(meWon?'You Win':'You Lose'):(N[p]+' Wins');tx.setAttribute('font-size',tx.textContent.length>9?36:44);
@@ -2558,8 +2572,33 @@ $('dtUp').onclick=()=>{const d=dtGet();if(d.x2)return;watchAd(()=>{d.x2=1;save()
 /* AD_SEC: ad kitne second chalega | AD_COINS: har ad ke coins | AD_MAX: roz ke zyada se zyada ads
    Asli ad ke liye Settings > Admin > "Ad (iframe link)" mein apne ad ka https link daalein. */
 const AD_SEC=15,AD_COINS=50,AD_MAX=10;
-let adT=null,adCb=null,adEnd=0;
+let adT=null,adCb=null,adEnd=0,_lastIntAd=0;
+window.__admobBridge={
+  showBanner:function(){
+    try{
+      if(window.AndroidAdMob&&AndroidAdMob.showBanner)AndroidAdMob.showBanner();
+      else if(window.AdMob&&AdMob.showBanner)AdMob.showBanner();
+    }catch(e){}
+  },
+  showInterstitial:function(){
+    const now=Date.now();if(now-_lastIntAd<45000)return;
+    _lastIntAd=now;
+    try{
+      if(window.AndroidAdMob&&AndroidAdMob.showInterstitial)AndroidAdMob.showInterstitial();
+      else if(window.AdMob&&AdMob.showInterstitial)AdMob.showInterstitial();
+    }catch(e){}
+  },
+  showRewarded:function(cb){
+    try{
+      if(window.AndroidAdMob&&AndroidAdMob.showRewarded){window.__adRewardCb=cb;AndroidAdMob.showRewarded();return true}
+      if(window.AdMob&&AdMob.showRewarded){window.__adRewardCb=cb;AdMob.showRewarded();return true}
+    }catch(e){}
+    return false;
+  }
+};
+window.__onAdMobRewarded=function(){try{const c=window.__adRewardCb;window.__adRewardCb=null;c&&c()}catch(e){}};
 function watchAd(cb){
+  if(window.__admobBridge.showRewarded(cb))return;
   adCb=cb;adEnd=Date.now()+AD_SEC*1000;
   const b=$('adBody');b.innerHTML='';
   if(/^https:\/\//.test(S.adUrl||'')){const f=document.createElement('iframe');f.src=S.adUrl;f.setAttribute('sandbox','allow-scripts allow-popups allow-same-origin');b.appendChild(f)}
@@ -2571,10 +2610,10 @@ function tickAd(){
   else{clearInterval(adT);$('adTxt').textContent='✅ Ad poora hua';$('adBar').style.width='100%';$('adBtn').disabled=false}}
 $('adBtn').onclick=()=>{$('adm2').style.display='none';$('adBody').innerHTML='';const cb=adCb;adCb=null;cb&&cb()};
 $('adX').onclick=()=>{clearInterval(adT);$('adm2').style.display='none';$('adBody').innerHTML='';if(adCb){adCb=null;toast('Ad poora dekhein, tab reward milega')}};
-function adCard(){
+function adCard(onDone){
   const d=dtGet(),left=AD_MAX-(d.ads||0);
   if(left<=0){toast('Aaj ke ads khatam, kal phir aana');return}
-  watchAd(()=>{d.ads=(d.ads||0)+1;S.coins+=AD_COINS;save();homeStats();toast('🎁 +'+AD_COINS+' coins mile!');renderEvents();if($('dtp').style.display==='flex')renderTasks();updateDot()})}
+  watchAd(()=>{d.ads=(d.ads||0)+1;S.coins+=AD_COINS;save();homeStats();toast('🎁 +'+AD_COINS+' coins mile!');renderEvents();if($('dtp').style.display==='flex')renderTasks();if($('shp').style.display==='flex')renderShop();updateDot();onDone&&onDone()})}
 function evBtnLabel(e){
   if(e.k==='dailyrew'&&window.dailyClaimable&&window.dailyClaimable()>0)return 'Sign in';
   if(e.k==='lvrew'&&lvClaimable()>0)return 'Collect';
@@ -3427,8 +3466,11 @@ function renderShop(){
   const BD={hot:'HOT',pop:'Popular',best:'BEST'};
   const card=i=>{const k=PACKS[i],isC=k.t==='c',amt=isC?k.c:k.g;
     return '<div class="pk3d"><div class="pkh"><span class="pkg3 '+(isC?'cn':'dm')+'"></span>'+fmtL(amt)+'</div>'+(k.b?'<div class="pkb '+k.b+'">'+BD[k.b]+'</div>':'')+'<div class="pkv"><div class="pki">'+(isC?'🪙':'💎')+'</div></div><button class="pkbtn" data-id="'+i+'">'+CUR+' '+fmtP(k.pk)+'</button></div>'};
-  let h='';for(let n=0;n<ids.length;n+=3)h+='<div class="pkrow">'+ids.slice(n,n+3).map(card).join('')+'</div>';
+  let h='';const _adLeft=AD_MAX-(dtGet().ads||0);
+  if(shTab==='c'&&_adLeft>0)h+='<div id="shAdBox" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#2a5298,#1e3c72);border:1.5px solid #ffd24d;margin-bottom:10px;cursor:pointer"><div><b style="color:#ffe47a;font-size:.95rem">🎬 Free +'+AD_COINS+' Coins</b><div style="font-size:.75rem;color:#d6e6ff">Apni marzi se ad dekhein ('+_adLeft+' baaqi)</div></div><span style="background:linear-gradient(#ffe36e,#f09b0a);color:#5c2800;font-weight:900;padding:7px 12px;border-radius:10px;font-size:.82rem;white-space:nowrap">Watch Ad</span></div>';
+  for(let n=0;n<ids.length;n+=3)h+='<div class="pkrow">'+ids.slice(n,n+3).map(card).join('')+'</div>';
   l.innerHTML=h+'<p style="color:#d6fff0;text-align:center;font-size:.85rem;margin-top:14px">Easypaisa ya JazzCash se payment karein, order approve hote hi coins/diamonds mil jayenge.</p>';
+  const _sb=$('shAdBox');if(_sb)_sb.onclick=()=>adCard();
   l.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>openPay(b.dataset.id))}
 function ordHtml(o,adm){
   const k=PACKS[o.pack]||{},amt=k.t==='c'?fmtN(k.c)+' 🪙':fmtN(k.g)+' 💎';
@@ -3502,7 +3544,7 @@ function renderOwner(){
   else if(owTab==='s'){owSupport(b)}
   else if(owTab==='l'){
     b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
-    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)'],['geminiKey','🤖 Gemini AI Key (optional — live Urdu/Hindi Girl Bot ke liye)']];
+    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)'],['geminiKey','🤖 Gemini AI Key (optional — live Urdu/Hindi Girl Bot ke liye)'],['admobAppId','📢 AdMob App ID (ca-app-pub-...)'],['admobBannerId','📢 AdMob Banner Unit ID'],['admobInterId','📢 AdMob Interstitial Unit ID'],['admobRewardId','🎁 AdMob Rewarded Unit ID']];
       b.innerHTML='<div class="ofm">'+F.map(f=>'<label style="color:#d6fff0;font-weight:800;font-size:.85rem">'+f[1]+'<input data-k="'+f[0]+'" maxlength="300" value="'+esc(LINKS[f[0]]||'')+'" autocomplete="off"></label>').join('')+'<button class="gb y" id="lnSv" style="flex:none">💾 Save</button></div>';
       $('lnSv').onclick=()=>{const v={};let bad=false;b.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,x=i.value.trim();if(['support','home','share','privacy','terms'].includes(k)&&x&&!/^https?:\/\//.test(x)){bad=true}v[k]=x});
         if(bad){toast('Links https:// se shuru hon');return}

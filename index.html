@@ -983,6 +983,13 @@ html body.gm.gm{
 button{transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s ease}
 button:active{transform:scale(.96)}
 </style>
+<meta name="description" content="Play 123 Ludo Pakistan online in your browser or download the official Android APK. Classic, Quick, Arrow & Master Ludo modes.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://2477ghaffar01-max.github.io/123-Ludo/">
+<meta property="og:title" content="123 Ludo Pakistan — Play Online">
+<meta property="og:description" content="Play 123 Ludo online with friends or download the official Android APK.">
+<meta property="og:url" content="https://2477ghaffar01-max.github.io/123-Ludo/">
+<meta property="og:image" content="https://2477ghaffar01-max.github.io/123-Ludo/icon-512.png">
 </head>
 <body>
 <div id="bootSplash" role="status" aria-live="polite">
@@ -1669,7 +1676,7 @@ function next(extra){
   if(ONL&&pendHand)sendSnap();
   if(!human.includes(cur)){busy=true;update();if(ONL){if(absent){say('Samne wala door hai, auto chal raha hai');setTimeout(()=>{if(absent&&!human.includes(cur)&&phase==='roll'&&!rollingF)doRoll()},S.speed)}else say('Samne wale ki baari');return}say('Bot chal raha hai');setTimeout(doRoll,Math.min(S.speed||350,240))}else{say('Dice phenkein');turnDing()}
 }
-function begin(m){try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'50 Bot':(m===1?'Bot':'Offline')))}catch(e){}
+function begin(m){try{window.__admobBridge&&window.__admobBridge.hideBanner()}catch(e){}try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'50 Bot':(m===1?'Bot':'Offline')))}catch(e){}
   if(!BOTM)FK=null;BOTM=false;
   if(m===1&&!FK&&typeof FKN!=='undefined'){const bi=Math.random()*FKN.length|0,CITIES=['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad','Multan'];window.__botPersona={n:FKN[bi],city:CITIES[bi%CITIES.length],dp:typeof fkDP==='function'?fkDP(bi+(Math.random()*4|0)):''}}else if(FK){window.__botPersona=Object.assign({city:'Lahore'},FK)}
   if(m===1&&FK){if(S.coins<stake){toast('Coins kam hain, '+stake+' chahiye');return}S.coins-=stake;save();dtAdd('online',1)}
@@ -1692,7 +1699,7 @@ $('again').onclick=()=>{
   toast('Coins kam hain, '+stake+' chahiye');
   exitToHome();openSetupOnline();
 };
-function exitToHome(){
+function exitToHome(){try{window.__admobBridge&&window.__admobBridge.showBanner()}catch(e){}
   over=true;busy=false;rollingF=false;pendX=false;pickMulti=false;selV=null;mv=[];pq=[];sc=[0,0,0,0];bank=[];
   ONL=false;started=false;BOTM=false;FK=null;absent=false;
   try{clearInterval(vcJoinT);clearInterval(pumpT);clearInterval(hbT);clearInterval(wdT)}catch(e){}
@@ -2580,6 +2587,7 @@ window.__admobBridge={
       else if(window.AdMob&&AdMob.showBanner)AdMob.showBanner();
     }catch(e){}
   },
+  hideBanner:function(){try{if(window.AndroidAdMob&&AndroidAdMob.hideBanner)AndroidAdMob.hideBanner()}catch(e){}},
   showInterstitial:function(){
     const now=Date.now();if(now-_lastIntAd<45000)return;
     _lastIntAd=now;
@@ -2597,6 +2605,54 @@ window.__admobBridge={
   }
 };
 window.__onAdMobRewarded=function(){try{const c=window.__adRewardCb;window.__adRewardCb=null;c&&c()}catch(e){}};
+
+;(function(){
+  try{
+    const cap=window.Capacitor;
+    if(!cap||!cap.isNativePlatform||!cap.isNativePlatform())return;
+    const admob=cap.Plugins&&cap.Plugins.AdMob;
+    if(!admob)return;
+    let _inited=false,_bannerOn=false;
+    const TEST_BAN='ca-app-pub-3940256099942544/6300978111';
+    const TEST_REW='ca-app-pub-3940256099942544/5224354917';
+    async function ensureInit(){
+      if(_inited)return;
+      _inited=true;
+      try{await admob.initialize({initializeForTesting:false})}catch(e){}
+    }
+    window.AndroidAdMob={
+      showBanner:async function(){
+        try{
+          if(_bannerOn)return;
+          await ensureInit();
+          const L=window.LINKS||{};
+          const id=(L.admobBannerId||'').trim()||TEST_BAN;
+          const isTest=id===TEST_BAN;
+          _bannerOn=true;
+          await admob.showBanner({adId:id,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:isTest});
+        }catch(e){_bannerOn=false}
+      },
+      hideBanner:async function(){
+        try{if(_bannerOn){_bannerOn=false;await admob.hideBanner()}}catch(e){}
+      },
+      showRewarded:async function(){
+        try{
+          await ensureInit();
+          const L=window.LINKS||{};
+          const id=(L.admobRewardId||'').trim()||TEST_REW;
+          const isTest=id===TEST_REW;
+          await admob.prepareRewardVideoAd({adId:id,isTesting:isTest});
+          await admob.showRewardVideoAd();
+          window.__onAdMobRewarded&&window.__onAdMobRewarded();
+        }catch(e){
+          try{toast('Ad abhi load nahi hua, dobara try karein')}catch(_){}
+          window.__adRewardCb=null;
+        }
+      }
+    };
+  }catch(e){}
+})();
+
 function watchAd(cb){
   if(window.__admobBridge.showRewarded(cb))return;
   adCb=cb;adEnd=Date.now()+AD_SEC*1000;

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://2477ghaffar01-max.github.io/123-Ludo/sitemap.xml

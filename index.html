@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://ludo-ffa02-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin><link rel="preconnect" href="https://apis.google.com" crossorigin>
 <script>(function(){function mk(){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}}}['localStorage','sessionStorage'].forEach(n=>{try{window[n].getItem('_t')}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e2){}}})})()</script>
 <meta charset="utf-8">
@@ -2635,7 +2637,7 @@ function cloudPush(){
     getDb().ref('users/'+fUser.uid).update(d).then(()=>{pushing=false;reconCoins()}).catch(()=>{pushing=false;cLast='';cpC=prev;reconCoins()})}catch(e){pushing=false}},1500)}
 function loadCloud(v){
   ['coins','gems','games','wins','losses','name','av','frAt','gender','country','bio','dob','ld','le','ls'].forEach(k=>{if(v[k]!==undefined)S[k]=v[k]});
-  const cLv=Math.max(1,+v.lv||1),cXp=Math.max(0,+v.xp||0),lLv=Math.max(1,+S.lv||1),lXp=Math.max(0,+S.xp||0);
+  const cLv=Math.min(100,Math.max(1,+v.lv||1)),cXp=Math.max(0,+v.xp||0),lLv=Math.min(100,Math.max(1,+S.lv||1)),lXp=Math.max(0,+S.xp||0);
   if(v.lv!==undefined&&(cLv>lLv||(cLv===lLv&&cXp>=lXp))){S.lv=cLv;S.xp=cXp}
   else{S.lv=lLv;S.xp=lXp}
   if(v.xd&&typeof v.xd==='object'){if(!S.xd||v.xd.k===S.xd.k&&(v.xd.ludo||0)>(S.xd.ludo||0))S.xd=v.xd}
@@ -2697,7 +2699,7 @@ async function onUser(u){
     cpC=(v&&v.pid)?(+v.coins||0):Math.min(S.coins||0,500);cReady=true;cLast=(cpC===S.coins)?JSON.stringify(cloudData()):'';save();homeStats();window.__bootReady=true;
     gmRef=db.ref('users/'+u.uid+'/gems');gmRef.on('value',x=>{S.gems=Math.max(0,+x.val()||0);save();homeStats()});
     cnRef=db.ref('users/'+u.uid+'/coins');cnRef.on('value',x=>{if(!pushing)adoptCoins(x.val())});
-    window._lvSyncRef=db.ref('users/'+u.uid+'/lv');window._lvSyncRef.on('value',x=>{const nl=Math.max(1,Math.floor(+x.val()||1));if(nl!==(S.lv||1)){S.lv=nl;save();homeStats()}});
+    window._lvSyncRef=db.ref('users/'+u.uid+'/lv');window._lvSyncRef.on('value',x=>{const nl=Math.min(100,Math.max(1,Math.floor(+x.val()||1)));if(nl!==(S.lv||1)){S.lv=nl;save();homeStats()}});
     fAdm=admSnap.val()===true;
     gRef=db.ref('grants/'+u.uid);gRef.on('child_added',applyGrant);
     try{
@@ -3023,12 +3025,14 @@ function chatSend(t){t=String(t||'').trim().slice(0,200);if(!t)return;
   bubble(t.slice(0,40),ONL?mySeat:3);
   if(ONL){send({t:'chat',x:t.slice(0,60)});try{if(S.uid&&typeof getDb==='function')getDb().ref('gameChats').push({u:S.uid,pid:S.pid||'',n:(S.name||'Player').slice(0,12),o:oppName||'',t:t.slice(0,200),ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}}
   else if(mode===1){
-    const rep=aiGirlReply(t);
-    setTimeout(()=>{
-      if(!act.length||over)return;
-      bubble(rep.text,1);
-      if(S.sound)talk(rep.text,1.42,1.02,rep.lang);
-    },850+Math.random()*1100);
+    const delay=1000+Math.random()*1200;
+    aiGirlReplySmart(t).then(rep=>{
+      setTimeout(()=>{
+        if(!act.length||over||!rep||!rep.text)return;
+        bubble(rep.text,1);
+        if(S.sound)talk(rep.text,1.4,1.02,rep.lang||'ur-PK');
+      },delay);
+    });
   }
   closeChat()}
 function emoSend(i){closeChat();react(EM[i][0],ONL?mySeat:3);SFX[EM[i][2]]();if(ONL)send({t:'emo',i});else botReply()}
@@ -3194,61 +3198,117 @@ function _botPick(arr){
   _botHist.push(ch);if(_botHist.length>5)_botHist.shift();
   return ch;
 }
+const _aiMem={hist:[],topic:''};
+function _gameCtxStr(){
+  try{
+    const myH=pos[3]?pos[3].filter(v=>v===56).length:0,myOut=pos[3]?pos[3].filter(v=>v>=0&&v<56).length:0;
+    const botH=pos[1]?pos[1].filter(v=>v===56).length:0,botOut=pos[1]?pos[1].filter(v=>v>=0&&v<56).length:0;
+    return 'Player '+(S.name||'Dost')+' tokens out:'+myOut+' home:'+myH+' kills:'+(kills[3]||0)+' | My tokens out:'+botOut+' home:'+botH+' kills:'+(kills[1]||0);
+  }catch(e){return ''}
+}
+async function aiGirlReplySmart(msg){
+  const s=String(msg||'').trim();
+  const meNm=(window.__botPersona&&window.__botPersona.n||'Ayesha').split(' ')[0];
+  const meCt=(window.__botPersona&&window.__botPersona.city)||'Lahore';
+  _aiMem.hist.push({u:s});if(_aiMem.hist.length>8)_aiMem.hist.shift();
+  const gKey=(typeof LINKS!=='undefined'&&LINKS.geminiKey)?String(LINKS.geminiKey).trim():'';
+  if(gKey&&navigator.onLine!==false){
+    try{
+      const sys='You are '+meNm+', a friendly, witty 22-year-old girl from '+meCt+' playing Ludo with '+(S.name||'the user')+'. Never say you are an AI or bot. Reply in the EXACT same language/script the user used (especially natural Roman Urdu, Urdu, or Hindi). Keep replies short (1-2 natural sentences with 1 emoji), warm, playful, and aware of this live Ludo match: '+_gameCtxStr();
+      const contents=_aiMem.hist.slice(-6).map(h=>({role:h.b?'model':'user',parts:[{text:h.b||h.u}]}));
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3800);
+      const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(gKey),{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,
+        body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.85,maxOutputTokens:70}})
+      });
+      clearTimeout(tm);
+      if(res.ok){
+        const j=await res.json();
+        const txt=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text;
+        if(txt&&txt.trim()){
+          const out=txt.trim().slice(0,110);
+          _aiMem.hist[_aiMem.hist.length-1].b=out;
+          return {text:out,lang:detectLangCode(out)};
+        }
+      }
+    }catch(e){}
+  }
+  const rep=aiGirlReply(s);
+  _aiMem.hist[_aiMem.hist.length-1].b=rep.text;
+  return rep;
+}
 function aiGirlReply(msg){
   const s=String(msg||'').trim(),lo=s.toLowerCase();
   const meNm=(window.__botPersona&&window.__botPersona.n||'Ayesha').split(' ')[0];
   const meCt=(window.__botPersona&&window.__botPersona.city)||'Lahore';
-  /* 1. Bengali script */
+  const myOut=pos[3]?pos[3].filter(v=>v>=0&&v<56).length:0,botOut=pos[1]?pos[1].filter(v=>v>=0&&v<56).length:0;
+  const botK=(kills&&kills[1])||0,myK=(kills&&kills[3])||0;
+  const setT=(t,txt,lang)=>{_aiMem.topic=t;return {text:txt,lang}};
+
   if(/[\u0980-\u09FF]/.test(s)){
-    if(/(কেমন|হ্যালো|হাই|সালাম)/.test(s))return {text:_botPick(['হ্যালো! আমি ভালো আছি, তুমি কেমন আছো? 😊','ভালো আছি গো! খেলা শুরু করি? 😉']),lang:'bn-BD'};
-    if(/(ভালো|দারুণ|সুন্দর|নাইস)/.test(s))return {text:_botPick(['ধন্যবাদ! তুমিও খুব ভালো খেলছো 😊','হাহা থ্যাংকস! এবার দেখো 😉']),lang:'bn-BD'};
-    return {text:_botPick(['দারুণ চাল দিয়েছো! 😊','এবার আমার পালা, সাবধানে থেকো 😉','হাহা মজার খেলা হচ্ছে! 😄']),lang:'bn-BD'};
+    if(/(কেমন|হ্যালো|হাই|সালাম)/.test(s))return setT('hi',_botPick(['হ্যালো! আমি ভালো আছি, তুমি কেমন আছো? 😊','ভালো আছি গো! খেলা শুরু করি? 😉']),'bn-BD');
+    return setT('bn',_botPick(['দারুণ চাল দিয়েছো! 😊','এবার আমার পালা, সাবধানে থেকো 😉','হাহা মজার খেলা হচ্ছে! 😄']),'bn-BD');
   }
-  /* 2. Roman Bangla */
   if(/\b(kemon|acho|bhalo|valo|khela|darun|dhonnobad|tumi|ami|khobor)\b/i.test(lo)){
-    if(/(kemon|acho|khobor)/.test(lo))return {text:_botPick(['Valo achi! Tumi kemon acho? 😊','Alhamdulillah bhalo, cholo kheli! 😉']),lang:'bn-BD'};
-    return {text:_botPick(['Darun khelcho! 😊','Ebar amar turn, dekhi ki hoy 😉','Haha dhonnobad! 😄']),lang:'bn-BD'};
+    if(/(kemon|acho|khobor)/.test(lo))return setT('hi',_botPick(['Valo achi! Tumi kemon acho? 😊','Alhamdulillah bhalo, cholo kheli! 😉']),'bn-BD');
+    return setT('bn',_botPick(['Darun khelcho! 😊','Ebar amar turn, dekhi ki hoy 😉']),'bn-BD');
   }
-  /* 3. Hindi (Devanagari) */
   if(/[\u0900-\u097F]/.test(s)){
-    if(/(नमस्ते|कैसे|कैसी|हेलो|हाय)/.test(s))return {text:_botPick(['नमस्ते! मैं बिल्कुल ठीक हूँ, आप कैसे हो? 😊','हाय! चलो मज़ेदार गेम खेलते हैं 😉']),lang:'hi-IN'};
-    if(/(अच्छा|बढ़िया|वाह|शुक्रिया|धन्यवाद)/.test(s))return {text:_botPick(['शुक्रिया! आप भी बहुत अच्छा खेल रहे हो 😊','हाहा थैंक्स! अब मेरी बारी 😉']),lang:'hi-IN'};
-    return {text:_botPick(['वाह, शानदार चाल थी! 😊','अरे वाह, अब मेरी बारी देखो 😉','हाहा बहुत मज़ा आ रहा है! 😄']),lang:'hi-IN'};
+    if(/(नमस्ते|कैसे|कैसी|हेलो|हाय)/.test(s))return setT('hi',_botPick(['नमस्ते! मैं बिल्कुल ठीक हूँ, आप कैसे हो? 😊','हाय! चलो बढ़िया लूडो खेलते हैं 😉']),'hi-IN');
+    if(/(नाम|कहाँ|कहां|कौन)/.test(s))return setT('id','मेरा नाम '+meNm+' है, मैं '+meCt+' से हूँ 😊 आप कहाँ से खेल रहे हो?','hi-IN');
+    if(/(मज़ाक|जोक|हँसा|शायरी)/.test(s))return setT('fun',_botPick(['लूडो में 6 आने का इंतज़ार और चाय ठंडी होने का दर्द एक जैसा होता है 😂','दिल तो बच्चा है जी, बस 6 आ जाए तो जीत पक्की 😉']),'hi-IN');
+    if(/(अच्छा|बढ़िया|वाह|शुक्रिया|धन्यवाद)/.test(s))return setT('thx',_botPick(['शुक्रिया जी! आप भी कमाल खेल रहे हो 😊','हाहा थैंक्स! अब मेरी चाल देखो 😉']),'hi-IN');
+    return setT('hi',_botPick(['वाह क्या चाल चली है! 😊','अरे रुकिए, अब मेरी बारी देखो 😉','हाहा बहुत मज़ा आ रहा है आपके साथ खेल के! 😄']),'hi-IN');
   }
-  /* 4. Arabic vs Urdu (Arabic script) */
   if(/[\u0600-\u06FF]/.test(s)){
-    const isUr=/[ٹڈڑںےہھگچپژ]/.test(s)||/(کیسے|کیسی|اچھا|کھیل|جیت|گیا|ہو|میں|آپ|شکریہ|چال|نام|کہاں)/.test(s);
+    const isUr=/[ٹڈڑںےہھگچپژ]/.test(s)||/(کیسے|کیسی|اچھا|کھیل|جیت|گیا|ہو|میں|آپ|شکریہ|چال|نام|کہاں|سلام)/.test(s);
     if(isUr){
-      if(/(سلام|کیسے|کیسی|حال)/.test(s))return {text:_botPick(['وعلیکم السلام! میں بالکل ٹھیک، آپ سنائیں؟ 😊','وعلیکم السلام! الحمدللہ ٹھیک ہوں، چلیں کھیلتے ہیں 😉']),lang:'ur-PK'};
-      if(/(نام|کون|کہاں)/.test(s))return {text:'میرا نام '+meNm+' ہے اور میں '+meCt+' سے ہوں، آپ کہاں سے ہیں؟ 😊',lang:'ur-PK'};
-      return {text:_botPick(['واہ زبردست چال! 😊','ابھی دیکھتے ہیں کون جیتتا ہے 😉','ہاہا مزہ آ رہا ہے کھیلنے میں! 😄']),lang:'ur-PK'};
+      if(/(سلام|کیسے|کیسی|حال)/.test(s))return setT('hi',_botPick(['وعلیکم السلام! میں بالکل ٹھیک، آپ سنائیں کیسے ہیں؟ 😊','وعلیکم السلام! الحمدللہ ٹھیک ہوں، چلیں مزے کا میچ کھیلتے ہیں 😉']),'ur-PK');
+      if(/(نام|کون|کہاں)/.test(s))return setT('id','میرا نام '+meNm+' ہے اور میں '+meCt+' سے ہوں، آپ کہاں سے ہیں؟ 😊','ur-PK');
+      return setT('ur',_botPick(['واہ زبردست چال! 😊','ابھی دیکھتے ہیں کون جیتتا ہے 😉','ہاہا مزہ آ رہا ہے کھیلنے میں! 😄']),'ur-PK');
     }
-    if(/(سلام|مرحبا|هلا|كيف|اخبار)/.test(s))return {text:_botPick(['أهلاً! وعليكم السلام، أنا بخير كيفك أنت؟ 😊','هلا والله! يلا نلعب سوا 😉']),lang:'ar-SA'};
-    if(/(شكرا|يسلمو|حلو|جميل|ممتاز)/.test(s))return {text:_botPick(['شكراً لك! لعبك حلو ما شاء الله 😊','تسلم! يلا الحين دوري 😉']),lang:'ar-SA'};
-    return {text:_botPick(['حركة حلوة! 😊','يلا نشوف مين بيفوز الحين 😉','هاها لعبة ممتعة والله! 😄']),lang:'ar-SA'};
+    if(/(سلام|مرحبا|هلا|كيف|اخبار)/.test(s))return setT('ar',_botPick(['أهلاً! وعليكم السلام، أنا بخير كيفك أنت؟ 😊','هلا والله! يلا نلعب سوا 😉']),'ar-SA');
+    return setT('ar',_botPick(['حركة حلوة! 😊','يلا نشوف مين بيفوز الحين 😉']),'ar-SA');
   }
-  /* 5. Roman Urdu / Hinglish (Rich Pakistani Girl Persona) */
-  if(/\b(salam|assalam|aoa|kaise|kaisi|kya|haal|theek|acha|yaar|bhai|jaan|khel|jeet|haar|goti|baari|abhi|shukriya|chalo|mera|meri|teri|tum|aap|bohot|bht|zabardast|wah|mazza|oye|sunao|naam|kahan|kidhar|girl|ladki|larki|bot|computer|dost|friend|cute|sweet|maaf|sorry|jaldi|kismat|luck)\b/i.test(lo)){
-    if(/(salam|assalam|aoa)/.test(lo))return {text:_botPick(['Walaikum Assalam! Kaise hain aap? 😊','Walaikum Assalam! Chalein acha sa match lagate hain 😉']),lang:'ur-PK'};
-    if(/(kaise|kaisi|haal|sunao|theek)/.test(lo))return {text:_botPick(['Alhamdulillah bilkul theek hoon, aap sunao? 😊','Main fit hoon yaar, bas Ludo enjoy kar rahi hoon! Aap kaise ho? 😉']),lang:'ur-PK'};
-    if(/(naam|name|kahan|kidhar|city|rehti)/.test(lo))return {text:_botPick(['Mera naam '+meNm+' hai, '+meCt+' se hoon 😊 Aap kahan se ho?','Main '+meNm+' hoon ('+meCt+')! Aap kahan se khel rahe ho? 😉']),lang:'ur-PK'};
-    if(/(bot|computer|fake|asli|girl|ladki|larki)/.test(lo))return {text:_botPick(['Haha main '+meNm+' hoon yaar, computer nahi! 😂','Oye main asli player hoon, shak mat karo 😄','Haha '+meCt+' se live khel rahi hoon, bot kyun samajh rahe ho 😅']),lang:'ur-PK'};
-    if(/(dost|friend|cute|sweet|jaan|love)/.test(lo))return {text:_botPick(['Aww shukriya 😊 Pehle match to jeet ke dikhao 😉','Haha sweet ho aap, chalo game par dhyan do 😄']),lang:'ur-PK'};
-    if(/(sorry|maaf)/.test(lo))return {text:_botPick(['Koi baat nahi yaar, game mein chalta hai 😊','Haha maaf kiya, par main badla zaroor lungi 😉']),lang:'ur-PK'};
-    if(/(jaldi|fast|slow|wait)/.test(lo))return {text:_botPick(['Acha baba chal rahi hoon! 😅','Soch ke chal rahi thi yaar, ye lo roll! 🎲']),lang:'ur-PK'};
-    if(/(eat|haar|jeet|goti|maar|6|six|kismat|luck)/.test(lo))return {text:_botPick(['Haha itni aasani se nahi jeetne dungi 😉','Bach ke rehna, meri goti piche hi aa rahi hai 😄','Aaj kismat mere saath hai lagta hai! 🔥']),lang:'ur-PK'};
-    if(/(shukriya|thanks|zabardast|nice|wah|acha|bht|bohot)/.test(lo))return {text:_botPick(['Shukriya! Aap bhi bohot acha khel rahe ho 😊','Haha thanks yaar! Ab meri baari dekho 😉']),lang:'ur-PK'};
-    return {text:_botPick(['Haha zabardast! 😊','Acha khel rahe ho yaar 😉','Mazza aa raha hai aapke saath khelne mein! 😄','Uff ye move to kamal tha!']),lang:'ur-PK'};
+
+  if(/^(haan|han|hn|ji|yes|yeah|ok|okay|hmm+|acha|achaa|acha ji|kyun|q|why|sach|really|phir|batao|toh|aur)\b[?!.]*$/i.test(lo)){
+    if(/(kyun|q|why)/.test(lo)){
+      if(_aiMem.topic==='bot')return setT('bot',_botPick(['Kyunki main asli mein '+meCt+' se khel rahi hoon yaar, shak kyun kar rahe ho 😅','Arey meri voice aur game dekho, lagti hoon kya computer? 😂']),'ur-PK');
+      return setT('why',_botPick(['Bas aise hi yaar, aaj mood bohat acha hai 😊','Kyunki aaj main jeetne ke mood mein hoon 😉']),'ur-PK');
+    }
+    if(/(sach|really)/.test(lo))return setT('truth',_botPick(['Haan bilkul 100% sach! 😊','Qasam se yaar, jhoot thori bolungi 😄']),'ur-PK');
+    if(/(batao|aur)/.test(lo))return setT('more',_botPick(['Aap sunao, aaj kya chal raha hai? 😊','Bas ghar pe bor ho rahi thi to Ludo khol liya, aap kahan se ho?']),'ur-PK');
+    return setT('ok',_botPick(['Haha chalo ab dhyan se khelo 😉','Bilkul! Ab dekhte hain agla roll kya aata hai 🎲','Ji bilkul 😊']),'ur-PK');
   }
-  /* 6. English */
-  if(/^(hi|hey|hello|hii|yo|sup|good morning|good evening)/i.test(lo))return {text:_botPick(['Hey! Assalam o Alaikum, good luck 😊','Hi there! Main '+meNm+' hoon, let\'s have a fun match! 😉']),lang:'en-US'};
-  if(/(how are you|how r u|hru|whats up|what's up)/.test(lo))return {text:_botPick(['I\'m doing great, Shukar Alhamdulillah! How about you? 😊','All good here! Loving this Ludo match 😉']),lang:'en-US'};
-  if(/(who are you|your name|where are you from|bot|robot)/.test(lo))return {text:_botPick(['I\'m '+meNm+' from '+meCt+'! Definitely not a bot haha 😄','Haha I\'m '+meNm+', playing live! Where are you from? 😊']),lang:'en-US'};
-  if(/(eat|kill|beat|win|lose|noob)/.test(lo))return {text:_botPick(['Haha try me! Itni jaldi nahi haarungi 😉','Not so fast, watch my next roll! 😄']),lang:'en-US'};
-  if(/(sorry|oops)/.test(lo))return {text:_botPick(['Haha it\'s okay, game hai chalta hai 😊','No worries! My turn now 😉']),lang:'en-US'};
-  if(/(thank|thx|ty|nice|good|bravo|wow)/.test(lo))return {text:_botPick(['Aww thanks! You\'re playing really well too 😊','Hehe thank you! 😉']),lang:'en-US'};
-  if(/(fast|hurry|quick)/.test(lo))return {text:_botPick(['Playing right now! 😅','On it, watch this roll! 😉']),lang:'en-US'};
-  return {text:_botPick(['Hehe nice move! 😊','Ooh that was close! 😉','Acha khel rahe ho!','Haha let\'s see what I roll next!']),lang:'en-US'};
+
+  if(/(salam|assalam|aoa|aslam|namaste|adab)/.test(lo))return setT('hi',_botPick(['Walaikum Assalam! Kaise hain aap? 😊','Walaikum Assalam! Khush aamdeed, chalein zabardast match khelte hain 😉']),'ur-PK');
+  if(/(kaise ho|kaisi ho|kya haal|hal chal|theek ho|kesi ho|kesay ho|sab theek|kya chal)/.test(lo))return setT('hi',_botPick(['Alhamdulillah bilkul fit! Aap sunao kaise ho? 😊','Main bilkul theek hoon yaar, bas chai aur Ludo chal rahi hai ☕ Aap sunao?']),'ur-PK');
+  if(/(kya kar rahi|kr rhi|kar rhi|kya ho raha|bor|bore)/.test(lo))return setT('do',_botPick(['Bas free baithi thi to Ludo khelne aa gayi, acha hua aap mil gaye 😊','Bore ho rahi thi yaar, aapke saath khel kar mood fresh ho gaya 😉']),'ur-PK');
+  if(/(khana|nashta|chai|coffee|dinner|lunch|bhook)/.test(lo))return setT('food',_botPick(['Haan abhi bas chai pee rahi thi ☕ Aapne khana kha liya?','Abhi nahi yaar, pehle aapko Ludo mein hara doon phir khaungi 😄']),'ur-PK');
+  if(/(naam|name|kaun ho|kon ho|intro)/.test(lo))return setT('id',_botPick(['Mera naam '+meNm+' hai 😊 Aapka pyaara naam?','Main '+meNm+' hoon '+meCt+' se! Aur aap? 😉']),'ur-PK');
+  if(/(kahan se|kidhar se|city|shehar|rehti|ghar)/.test(lo))return setT('city',_botPick(['Main '+meCt+' se hoon 😊 Aap kis city se ho?','Pakistan, '+meCt+' se hoon yaar! Aap kahan se khel rahe ho?']),'ur-PK');
+  if(/(age|umar|saal|kitni badi|padhai|study|job|kaam)/.test(lo))return setT('life',_botPick(['22 ki hoon, university chal rahi hai 😊 Aap kya karte ho?','Bas studies aur ghar ke kaam, weekend pe Ludo! Aap job karte ho ya study?']),'ur-PK');
+  if(/(shaadi|shadi|bf|boyfriend|single|love|pyar|mohabbat|dil|jaan|baby|sweetheart|jaaneman)/.test(lo))return setT('flirt',_botPick(['Haha itni jaldi line mat maro, pehle match jeet ke dikhao 😉','Arey sharminda kar rahe ho 😅 Chalo game pe focus karo!','Haha bade tez ho aap 😄 Pehle Ludo mein harao mujhe!']),'ur-PK');
+  if(/(insta|instagram|whatsapp|snap|number|fb|facebook|id do|dost|friend)/.test(lo))return setT('social',_botPick(['Haha abhi to mile hain yaar, pehle 2-3 matches to jeeto saath 😊','Dosti pakki hai! Pehle yeh match khatam karte hain 😉']),'ur-PK');
+  if(/(bot|computer|robot|ai|fake|asli|nakli|machine)/.test(lo))return setT('bot',_botPick(['Haha main '+meNm+' hoon yaar, computer kahan se lag rahi hoon?! 😂','Oye pagal mat banao, main '+meCt+' se live khel rahi hoon 😅','Agar main bot hoti to itni pyaari baatein karti kya? 😉']),'ur-PK');
+  if(/(girl|ladki|larki|awaz|voice)/.test(lo))return setT('girl',_botPick(['Haan ji girl hoon, kyun awaz nahi suni kya? 😄','Ji bilkul! Ladkiyan Ludo mein kisi se kam nahi hotin 😉']),'ur-PK');
+  if(/(joke|chutkula|hansao|funny|mazak)/.test(lo))return setT('fun',_botPick(['Ludo mein 6 ka intezar aur rishtedaron ke jaane ka intezar bilkul ek jaisa hota hai 😂','Meri goti jab safe star pe hoti hai to khud ko VIP samajhne lagti hai 😆']),'ur-PK');
+  if(/(shayari|sher|shair|poetry|ghazal)/.test(lo))return setT('shayari',_botPick(['Teri goti katne ka gham mujhe bhi hai... par kya karein Ludo ka dastoor yahi hai 😌😂','6 aaye na aaye, aapke saath khelne ka mazza zaroor aata hai ✨😊']),'ur-PK');
+  if(/(gussa|naraaz|naraz|bakwas|ganda|pagal|stupid|noob|loser)/.test(lo))return setT('mood',_botPick(['Arey gussa kyun ho rahe ho yaar, chill karo game hi to hai 😊','Oye noob kis ko bola?! Ab dekhna tumhari gotiyan kaise maarti hoon 😤😂']),'ur-PK');
+  if(/(udaas|sad|dukhi|tension|pareshan)/.test(lo))return setT('sad',_botPick(['Kya hua yaar, udaas kyun ho? Chalo game khelo mood theek ho jayega 😊','Tension mat lo sab theek ho jayega, main hoon na saath khelne ke liye 💙']),'ur-PK');
+  if(/(sorry|maaf|galti)/.test(lo))return setT('sorry',_botPick(['Koi baat nahi yaar, game mein chalta rehta hai 😊','Haha maaf kiya, par badla zaroor lungi 😉']),'ur-PK');
+  if(/(shukriya|thanks|thx|ty|zabardast|nice|wah|acha|bht|bohot|cute|sweet|smart|best|awesome|great|love you)/.test(lo))return setT('thx',_botPick(['Aww shukriya! Aap bhi bohot acha khel rahe ho 😊','Haha thank you so much! Aap bohot sweet ho 😉']),'ur-PK');
+  if(/(jaldi|fast|slow|wait|so gai|so gayi)/.test(lo))return setT('fast',_botPick(['Acha baba chal rahi hoon, itni jaldi kya hai 😅','Soch rahi thi kaunsi goti bachani hai! Ye lo roll 🎲']),'ur-PK');
+  if(/(6|six|chakka|kismat|luck|goti|maar|eat|kill|haar|jeet|win|lose|cheat|cheating)/.test(lo)){
+    if(botK>myK)return setT('game','Haha mere '+botK+' kills ho chuke hain, bach ke rehna 😉','ur-PK');
+    if(myOut===0&&botOut>0)return setT('game','Aapki goti abhi nikli hi nahi, mera 6 dekh ke jal rahe ho kya? 😄','ur-PK');
+    return setT('game',_botPick(['Kismat aaj mere saath hai lagta hai 😉','Haha itni aasani se nahi jeetne dungi, abhi game baqi hai! 🔥','Dekhte hain aakhir mein trophy kaun uthata hai 🏆']),'ur-PK');
+  }
+  if(/^(hi|hey|hello|hii|yo|sup|good morning|good evening|good night)/i.test(lo))return setT('hi',_botPick(['Hey! Assalam o Alaikum, kaise ho? 😊','Hi there! Main '+meNm+' hoon, chalo acha match khelte hain 😉']),'ur-PK');
+  if(/(how are you|how r u|hru|whats up|what's up)/.test(lo))return setT('hi',_botPick(['I\'m doing great, Shukar Alhamdulillah! How about you? 😊','All good here! Loving this Ludo match with you 😉']),'en-US');
+
+  if(s.endsWith('?'))return setT('q',_botPick(['Haha acha sawal hai! Aap pehle apna batao phir main batati hoon 😉','Woh choro yaar, pehle batao aaj jeetoge ya haaroge? 😄','Hmm soch ke batati hoon, abhi meri baari aa gayi! 🎲']),'ur-PK');
+  return setT('chat',_botPick(['Haha sahi kaha aapne! Waise aap bohot acha khel rahe ho 😊','Bilkul! Aapke saath baat karke aur Ludo khel ke mazza aa raha hai 😉','Acha ji? Chalo ab dekhte hain kismat kis ka saath deti hai 🎲']),'ur-PK');
 }
 let _botReactAt=0;
 function botReactEvent(ev,p){
@@ -3429,7 +3489,7 @@ function renderOwner(){
     b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>{x.disabled=true;ordAct(x.dataset.a,x.dataset.u,x.dataset.o)})}
   else if(owTab==='g'){
     b.innerHTML='<div class="ofm"><b>Player ID par Coins / Diamonds / Level do</b><input id="ogId" inputmode="numeric" placeholder="Player ID (jaise 100001)"><button class="gb" id="ogFind" style="flex:none">🔍 Dhoondo</button><div id="ogInfo" style="min-height:1.3em"></div>'+
-      '<input id="ogC" inputmode="numeric" placeholder="Coins"><input id="ogG" inputmode="numeric" placeholder="Diamonds"><input id="ogLv" inputmode="numeric" placeholder="Level barhayein (jaise 10) — ya Set karne ke liye =50 likhein"><div style="display:flex;gap:8px"><button class="gb y" id="ogSend" style="flex:1">🎁 Do / Barhao (+)</button><button class="gb" id="ogTake" style="flex:1">➖ Kam karo</button></div><button class="gb" id="ogLvSet" style="background:#1c6d8a;color:#fff">⭐ Sirf Level Set / Barhao</button><button class="gb y" id="ogBan" style="flex:none">🚫 Ban / ✅ Unban</button></div>';
+      '<input id="ogC" inputmode="numeric" placeholder="Coins"><input id="ogG" inputmode="numeric" placeholder="Diamonds"><input id="ogLv" inputmode="numeric" placeholder="Level barhayein (Max 100) — ya Set ke liye =50 likhein"><div style="display:flex;gap:8px"><button class="gb y" id="ogSend" style="flex:1">🎁 Do / Barhao (+)</button><button class="gb" id="ogTake" style="flex:1">➖ Kam karo</button></div><button class="gb" id="ogLvSet" style="background:#1c6d8a;color:#fff">⭐ Sirf Level Set / Barhao</button><button class="gb y" id="ogBan" style="flex:none">🚫 Ban / ✅ Unban</button></div>';
     $('ogFind').onclick=ogFind;$('ogSend').onclick=()=>ogSend(1);$('ogTake').onclick=()=>ogSend(-1);$('ogLvSet').onclick=()=>ogLevelOnly();$('ogBan').onclick=ogBan}
   else if(owTab==='m'){
     b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
@@ -3442,7 +3502,7 @@ function renderOwner(){
   else if(owTab==='s'){owSupport(b)}
   else if(owTab==='l'){
     b.innerHTML='<p style="color:#d6fff0">Load ho raha hai...</p>';
-    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)']];
+    lnLoad(()=>{const F=[['support','🛟 Support link (WhatsApp/Telegram/Page https://...)'],['home','🏠 Home / Website link'],['share','🔗 Share link (app ka link)'],['shareText','💬 Share ka message'],['mail','✉️ Mail (email address)'],['privacy','📄 Privacy Policy link'],['terms','📄 Terms of Service link'],['version','🏷 Version (jaise 1.5.3.0)'],['geminiKey','🤖 Gemini AI Key (optional — live Urdu/Hindi Girl Bot ke liye)']];
       b.innerHTML='<div class="ofm">'+F.map(f=>'<label style="color:#d6fff0;font-weight:800;font-size:.85rem">'+f[1]+'<input data-k="'+f[0]+'" maxlength="300" value="'+esc(LINKS[f[0]]||'')+'" autocomplete="off"></label>').join('')+'<button class="gb y" id="lnSv" style="flex:none">💾 Save</button></div>';
       $('lnSv').onclick=()=>{const v={};let bad=false;b.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k,x=i.value.trim();if(['support','home','share','privacy','terms'].includes(k)&&x&&!/^https?:\/\//.test(x)){bad=true}v[k]=x});
         if(bad){toast('Links https:// se shuru hon');return}
@@ -3633,9 +3693,9 @@ async function ogFind(){
 function walletAdd(uid,k,n){return n?getDb().ref('users/'+uid+'/'+k).transaction(x=>Math.max(0,(+x||0)+n)):Promise.resolve()}
 function levelUpdate(uid,raw,sg){
   const s=String(raw||'').trim();if(!s)return Promise.resolve(false);
-  if(s.startsWith('=')){const val=Math.max(1,Math.floor(+s.slice(1)||1));return getDb().ref('users/'+uid+'/lv').set(val).then(()=>true)}
+  if(s.startsWith('=')){const rawV=Math.floor(+s.slice(1)||1);if(rawV>100)toast('Max level limit 100 hai');const val=Math.min(100,Math.max(1,rawV));return getDb().ref('users/'+uid+'/lv').set(val).then(()=>true)}
   const n=Math.abs(parseInt(s,10)||0)*(sg||1);if(!n)return Promise.resolve(false);
-  return getDb().ref('users/'+uid+'/lv').transaction(x=>Math.max(1,Math.floor((+x||1)+n))).then(()=>true);
+  return getDb().ref('users/'+uid+'/lv').transaction(x=>{const cur=Math.min(100,Math.max(1,+x||1));const nxt=Math.min(100,Math.max(1,cur+n));return nxt}).then(()=>true);
 }
 function ogLevelOnly(){
   if(!ogUid){toast('Pehle ID dhoondein');return}

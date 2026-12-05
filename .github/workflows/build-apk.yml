@@ -1,0 +1,109 @@
+name: Build 123 Ludo APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      admob_app_id:
+        description: 'Google AdMob App ID (ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy)'
+        required: false
+        default: 'ca-app-pub-3940256099942544~3347511713'
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare Web Assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          [ -f manifest.json ] && cp manifest.json www/manifest.json || true
+          [ -f sw.js ] && cp sw.js www/sw.js || true
+          [ -f icon-192.png ] && cp icon-192.png www/icon-192.png || true
+          [ -f icon-512.png ] && cp icon-512.png www/icon-512.png || true
+
+      - name: Install Capacitor & AdMob
+        run: npm install --legacy-peer-deps
+
+      - name: Add Android Platform
+        run: |
+          rm -rf android
+          npx cap add android
+
+      - name: Configure App Icon, Permissions & AdMob App ID
+        env:
+          ADMOB_APP_ID: ${{ github.event.inputs.admob_app_id || 'ca-app-pub-3940256099942544~3347511713' }}
+        run: |
+          python3 - << 'PY'
+          import os, shutil, glob
+
+          app_id = os.environ.get('ADMOB_APP_ID', '').strip() or 'ca-app-pub-3940256099942544~3347511713'
+
+          # 1. Replace default Capacitor launcher icons with 123 Ludo icon
+          src_icon = 'icon-512.png' if os.path.exists('icon-512.png') else ('icon-192.png' if os.path.exists('icon-192.png') else None)
+          if src_icon:
+              for d in glob.glob('android/app/src/main/res/mipmap-*'):
+                  for name in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
+                      target = os.path.join(d, name)
+                      if os.path.exists(target):
+                          shutil.copyfile(src_icon, target)
+
+          # 2. Add AdMob App ID to strings.xml
+          strings_path = 'android/app/src/main/res/values/strings.xml'
+          with open(strings_path, 'r', encoding='utf-8') as f:
+              sxml = f.read()
+          if 'admob_app_id' not in sxml:
+              sxml = sxml.replace('</resources>', f'    <string name="admob_app_id">{app_id}</string>\n</resources>')
+              with open(strings_path, 'w', encoding='utf-8') as f:
+                  f.write(sxml)
+
+          # 3. Add AdMob meta-data & Microphone permissions to AndroidManifest.xml
+          manifest_path = 'android/app/src/main/AndroidManifest.xml'
+          with open(manifest_path, 'r', encoding='utf-8') as f:
+              mxml = f.read()
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in mxml:
+              mxml = mxml.replace(
+                  '</application>',
+                  '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>\n    </application>'
+              )
+          for perm in ('android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS'):
+              if perm not in mxml:
+                  mxml = mxml.replace(
+                      '<application',
+                      f'<uses-permission android:name="{perm}" />\n    <application',
+                      1
+                  )
+          with open(manifest_path, 'w', encoding='utf-8') as f:
+              f.write(mxml)
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 123-Ludo-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

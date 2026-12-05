@@ -1,0 +1,25 @@
+{
+  "name": "123 Ludo",
+  "short_name": "123 Ludo",
+  "description": "123 Ludo - Play Online, Bot & Local Ludo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061038",
+  "theme_color": "#102a78",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

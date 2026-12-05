@@ -1,0 +1,12 @@
+{
+  "name": "123-ludo",
+  "version": "1.0.0",
+  "description": "123 Ludo Android App",
+  "private": true,
+  "dependencies": {
+    "@capacitor-community/admob": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}

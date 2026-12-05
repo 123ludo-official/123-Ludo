@@ -1,0 +1,8 @@
+{
+  "appId": "com.pakistan123.ludo123",
+  "appName": "123 Ludo",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

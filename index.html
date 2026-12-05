@@ -13,6 +13,18 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://ludo-ffa02-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
+<script id="perfGov">(function(){try{
+var raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window);
+var hc=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;
+if(hc>=8&&mem>=6)return; /* flagship: full speed */
+var map=new Map(),nid=1;
+window.requestAnimationFrame=function(cb){var id=nid++;
+ var tick=function(t){if(!map.has(id))return;
+  if(t-(cb.__lt||0)<22){map.set(id,raf(tick));return}
+  map.delete(id);cb.__lt=t;cb(t)};
+ map.set(id,raf(tick));return id};
+window.cancelAnimationFrame=function(id){var r=map.get(id);if(r!==undefined){map.delete(id);caf(r)}else caf(id)};
+}catch(e){}})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){fetch('sw.js',{method:'HEAD'}).then(function(r){if(r.ok)navigator.serviceWorker.register('sw.js').catch(function(){})}).catch(function(){})})}</script>
 <style>
 :root{--gold:#e8c15a;--ink:#f6f1e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
@@ -1162,13 +1174,13 @@ button:active{transform:scale(.96)}
   <div class="pfid">ID:<span id="pfid"></span> <button id="pfcp" aria-label="ID copy">📋</button></div>
   <div class="pfch" id="pfch"></div>
   <div class="pfbio" id="pfbio"></div>
-  <div class="pfcard"><div class="pfrow"><b id="lvInfoB" style="cursor:pointer">Level ⓘ</b><div class="pfbar"><span class="pfbd" id="pflv">1</span><i id="pfbf"></i><em id="pfxt"></em></div></div></div>
+  <div class="pfcard"><div class="pfrow"><b id="lvInfoB" style="cursor:pointer">Level ⓘ</b><div class="pfbar"><span class="pfbd" id="pflv">1</span><i id="pfbf"></i><em id="pfxt"></em></div></div><div class="pfrank" id="pfrk"></div></div>
   <div class="pfsec"><div class="pftag">Game</div>
    <div class="pfrow"><span>Total <b id="pft">0</b></span><span>Win Rate <b id="pfw">0%</b></span></div><hr>
    <div class="pfrow"><b>League</b><span>🏆 <small>Current</small> <u id="pflg"></u></span><span>🔥 <small>Highest</small> <u id="pfhg"></u></span></div></div>
   <div class="pfsec"><div class="pftag">Achievements</div>
    <div class="pfrow"><b>Royal Level</b><span>👑 Royal <b id="pfry">0</b></span></div><hr>
-   <div class="pfrow"><b>Badges</b><span class="bgs" id="pfbg"></span></div><hr>
+   <div class="pfrow"><b>Badges</b><span class="pfcnt" id="pfbc"></span></div><div class="pfach" id="pfbg"></div><hr>
    <div class="pfrow"><b>My Favorite Dice</b><span class="bgs">🎲🎲🎲</span></div></div>
  </div></div></div>
 <div class="ov" id="lvi"><div class="lvw"><div class="lvhd">🎁 About Level<button class="spx" id="lviX" aria-label="Band">✖</button></div><div class="lvbody" id="lviB"></div></div></div>
@@ -2330,7 +2342,7 @@ function pump(){
 }
 function startKeep(){
   S.sess={room:curRoom,seat:mySeat,v:cfg.v,st:stake,t:Date.now()};save();lastSeen=Date.now();
-  clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(S.sess&&!over){S.sess.t=Date.now();save()}},3000);
+  clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(S.sess&&!over){S.sess.t=Date.now();if(Date.now()-(window.__lsv||0)>15000){window.__lsv=Date.now();save()}}},3000);
   clearInterval(wdT);let wdPrev=Date.now();wdT=setInterval(()=>{const n=Date.now();if(n-wdPrev>6000||document.hidden){lastSeen=n}wdPrev=n;if(ONL&&started&&!over&&!absent&&n-lastSeen>30000)setAbsent(true)},2000);
 }
 /* samne wala chala jaye -> uska dice/chaal auto */
@@ -2511,6 +2523,25 @@ const _pg=$('pgo').onclick;$('pgo').onclick=()=>{_pg();renderAdminEv()};
 const COUNTRIES=[['🇵🇰','Pakistan'],['🇮🇳','India'],['🇧🇩','Bangladesh'],['🇸🇦','Saudi Arabia'],['🇦🇪','UAE'],['🇪🇬','Egypt'],['🇹🇷','Turkey'],['🇮🇶','Iraq'],['🇮🇷','Iran'],['🇦🇫','Afghanistan'],['🇳🇵','Nepal'],['🇱🇰','Sri Lanka'],['🇮🇩','Indonesia'],['🇲🇾','Malaysia'],['🇬🇧','United Kingdom'],['🇺🇸','United States'],['🇨🇦','Canada'],['🇦🇺','Australia'],['🇩🇪','Germany'],['🌍','Other']];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let _pfCopyId='';
+
+/* ===== PROFILE PRO: Rank + Achievements (own & other players) ===== */
+const RANKS=[[1,'Rookie','#6ee7a0'],[10,'Challenger','#38d6c9'],[20,'Veteran','#5aa2ff'],[30,'Elite','#b07cff'],[40,'Master','#ff6b81'],[60,'Grandmaster','#ffb020'],[80,'Champion','#ff5ac8'],[100,'Legend','#ffd84a']];
+function lvRank(lv){let r=RANKS[0];for(const x of RANKS)if(lv>=x[0])r=x;return r}
+function profPro(o){
+  const lv=Math.max(1,Math.min(100,+o.lv||1));
+  const bf=(typeof window.badge==='function')?window.badge:null;
+  try{$('pflv').innerHTML=bf?bf(lv):lv;$('pflv').style.background='transparent'}catch(e){}
+  try{const rk=lvRank(lv),nx=RANKS.find(x=>x[0]>lv);
+    $('pfrk').innerHTML='<span class="rkc" style="--c:'+rk[2]+'">'+rk[1]+'</span><small>'+(nx?('Next: '+nx[1]+' at Lv '+nx[0]):'Max rank reached')+'</small>'}catch(e){}
+  try{const pa=$('pfa');if(pa){const old=pa.querySelector('.pfbd-av');if(old)old.remove();if(bf){const b=document.createElement('div');b.className='pfbd-av';b.innerHTML=bf(lv);pa.appendChild(b)}}}catch(e){}
+  const A=[['🥇','Pehli Jeet','1 win',o.wn,1],['🏅','Winner','10 wins',o.wn,10],['🏆','Champion','50 wins',o.wn,50],
+   ['🎮','Player','10 games',o.gm,10],['🔥','Veteran','100 games',o.gm,100],['💰','Saver','1K coins',o.cn,1000],
+   ['💎','Gem Holder','100 gems',o.gems,100],['⭐','Rising Star','Level 10',lv,10],['🚀','Pro','Level 30',lv,30],['👑','Legend','Level 60',lv,60]];
+  let got=0;
+  const h=A.map(a=>{const ok=a[3]>=a[4];if(ok)got++;const pc=Math.min(100,Math.round(a[3]/a[4]*100));
+    return '<div class="ach'+(ok?' on':'')+'" title="'+a[1]+' — '+a[2]+'"><i>'+(ok?a[0]:'🔒')+'</i><b>'+a[1]+'</b><small>'+(ok?'Unlocked':Math.min(a[3],a[4])+'/'+a[4])+'</small><u><s style="width:'+pc+'%"></s></u></div>'}).join('');
+  try{$('pfbg').innerHTML=h;$('pfbc').textContent=got+'/'+A.length}catch(e){}
+}
 function openProfile(){
   _pfCopyId=String(S.pid||S.id);
   try{$('pfShirt').style.display='';$('pfEd').style.display=''}catch(e){}
@@ -2529,7 +2560,7 @@ function openProfile(){
   $('pflg').textContent=lg;$('pfhg').textContent=lg;
   $('pfry').textContent=royalLv();
   const bd=[['🥇',S.wins>=1,'Pehli jeet'],['🔥',S.games>=10,'10 games'],['💰',S.coins>=1000,'1000 coins']];
-  $('pfbg').innerHTML=bd.map(b=>'<i title="'+b[2]+'" style="'+(b[1]?'background:linear-gradient(#ffd45a,#e39a1c)':'')+'">'+(b[1]?b[0]:'＋')+'</i>').join('');
+  profPro({lv:S.lv||1,wn:S.wins||0,gm:S.games||0,cn:S.coins||0,gems:S.gems||0});
   $('pfv').style.display='flex'}
 async function openPlayerProfile(uid,fb){
   if(!uid||(lgUid&&uid===lgUid())){openProfile();$('pfv').style.zIndex='25';return}
@@ -2547,14 +2578,14 @@ async function openPlayerProfile(uid,fb){
   $('pfch').innerHTML=ch.map(x=>'<span>'+x+'</span>').join('');
   $('pfbio').textContent=v.bio||'';
   const lv=Math.max(1,+v.lv||1),nd=xpNeed(lv),pr=lv>=XP_MAXLV?nd:(+v.xp||0),bc=LV_COL[lvTier(lv)];
-  $('pflv').textContent=lv;$('pflv').style.background='linear-gradient('+bc[0]+','+bc[1]+')';$('pfbf').style.width=Math.min(100,pr/nd*100)+'%';$('pfxt').textContent=pr+'/'+nd;
+  $('pfbf').style.width=Math.min(100,pr/nd*100)+'%';$('pfxt').textContent=pr+'/'+nd;
   const gm=+v.games||0,wn=+v.wins||0,cn=+v.coins||0;
   $('pft').textContent=gm;$('pfw').textContent=(gm?(wn/gm*100).toFixed(1):'0')+'%';
   const lg=(typeof LGD!=='undefined'&&LGD[v.ld||0])||(wn>=15?'Gold':wn>=5?'Silver':'Bronze');
   $('pflg').textContent=lg;$('pfhg').textContent=lg;
   $('pfry').textContent=Math.min(5,Math.floor(wn/10));
   const bd=[['🥇',wn>=1,'Pehli jeet'],['🔥',gm>=10,'10 games'],['💰',cn>=1000,'1000 coins']];
-  $('pfbg').innerHTML=bd.map(b=>'<i title="'+b[2]+'" style="'+(b[1]?'background:linear-gradient(#ffd45a,#e39a1c)':'')+'">'+(b[1]?b[0]:'＋')+'</i>').join('');
+  profPro({lv:lv,wn:wn,gm:gm,cn:cn,gems:+v.gems||0});
   try{front($('pfv'))}catch(e){}$('pfv').style.zIndex='30';$('pfv').style.display='flex';
 }
 $('lv').onclick=openProfile;
@@ -2720,7 +2751,9 @@ window.__onAdMobRewarded=function(){try{const c=window.__adRewardCb;window.__adR
           const id=(L.admobBannerId||'').trim()||TEST_BAN;
           const isTest=id===TEST_BAN;
           _bannerOn=true;
-          await admob.showBanner({adId:id,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:isTest});
+          /* banner ko bottom nav ke UPAR rakho (nav ke upar overlap nahi) */
+          let mg=112;try{const nb=document.querySelector('.nav');if(nb){const r=nb.getBoundingClientRect();if(r.height>0)mg=Math.round(window.innerHeight-r.top)}}catch(e){}
+          await admob.showBanner({adId:id,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:mg,isTesting:isTest});
         }catch(e){_bannerOn=false}
       },
       hideBanner:async function(){
@@ -3314,20 +3347,31 @@ function ensureAudioEl(){
 }
 function ensurePc(){
   if(pc)return;
-  pc=new RTCPeerConnection({iceCandidatePoolSize:4,iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]});
-  pc.onconnectionstatechange=()=>{const st=pc&&pc.connectionState;vcLinked=(st==='connected');if(vcLinked){clearInterval(vcJoinT);if(!vcToast){vcToast=1;toast('🔊 Voice connected')}}if(st==='failed'&&isHost){vcOfferSent=false;vcOffer(true).catch(()=>{})}};
+  pc=new RTCPeerConnection({iceCandidatePoolSize:4,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]});
+  pc.onconnectionstatechange=()=>{const st=pc&&pc.connectionState;vcLinked=(st==='connected');clearTimeout(window.__vcRT);
+    if(vcLinked){clearInterval(vcJoinT);if(!vcToast){vcToast=1;toast('🔊 Voice connected')}vcShape()}
+    else if(st==='disconnected'||st==='failed'){window.__vcRT=setTimeout(()=>{if(!pc||pc.connectionState==='connected'||over)return;if(isHost){vcOfferSent=false;vcOffer(true).catch(()=>{})}else send({t:'vc',k:'restart'})},st==='failed'?300:3500)}};
   pc.addTransceiver('audio',{direction:'sendrecv'});
   pc.onicecandidate=e=>{if(e.candidate)send({t:'vc',k:'ice',d:e.candidate.toJSON()})};
-  pc.ontrack=e=>{const el=ensureAudioEl();el.srcObject=e.streams[0]||new MediaStream([e.track]);el.play().catch(()=>{})}}
-async function vcOffer(r){ensurePc();const o=await pc.createOffer(r?{iceRestart:true}:undefined);await pc.setLocalDescription(o);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}
+  pc.ontrack=e=>{const el=ensureAudioEl();el.srcObject=e.streams[0]||new MediaStream([e.track]);el.volume=1;el.muted=false;
+    try{e.receiver.jitterBufferTarget=80}catch(_){}try{e.receiver.playoutDelayHint=0.08}catch(_){}
+    el.play().catch(()=>{document.addEventListener('pointerdown',()=>el.play().catch(()=>{}),{once:true})})}}
+/* Opus ko voice ke liye tune karo: FEC + DTX + mono + 40kbps = saaf awaaz, kam data, kam lag */
+function vcTune(sdp){try{const m=/a=rtpmap:(\d+) opus\/48000\/2/i.exec(sdp);if(!m)return sdp;const pt=m[1];
+  const f='a=fmtp:'+pt+' minptime=10;useinbandfec=1;usedtx=1;stereo=0;sprop-stereo=0;maxaveragebitrate=40000;maxplaybackrate=48000';
+  const re=new RegExp('a=fmtp:'+pt+' [^\\r\\n]*');return re.test(sdp)?sdp.replace(re,f):sdp.replace(m[0],m[0]+'\r\n'+f)}catch(e){return sdp}}
+function vcShape(){try{pc.getSenders().forEach(sd=>{if(!sd.track&&sd!==pc.getSenders()[0])return;const q=sd.getParameters();if(!q.encodings||!q.encodings.length)q.encodings=[{}];
+  q.encodings[0].maxBitrate=40000;q.encodings[0].priority='high';q.encodings[0].networkPriority='high';sd.setParameters(q).catch(()=>{})})}catch(e){}}
+async function vcOffer(r){ensurePc();const o=await pc.createOffer(r?{iceRestart:true}:undefined);o.sdp=vcTune(o.sdp);await pc.setLocalDescription(o);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}
 async function vcMsg(m){
   try{
     if(!window.RTCPeerConnection)return;
     if(m.k==='join'){ensurePc();send({t:'vc',k:'ready'})}
+    else if(m.k==='restart'&&isHost){ensurePc();vcOfferSent=true;await vcOffer(true)}
     else if(m.k==='ready'&&isHost){ensurePc();const re=vcOfferSent&&!vcLinked;if(!vcOfferSent||re){vcOfferSent=true;await vcOffer(re)}}
     else if(m.k==='sdp'&&m.d){ensurePc();await pc.setRemoteDescription(m.d);
       for(const c of icq.splice(0))await pc.addIceCandidate(c).catch(()=>{});
-      if(m.d.type==='offer'){const a=await pc.createAnswer();await pc.setLocalDescription(a);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}}
+      if(m.d.type==='offer'){const a=await pc.createAnswer();a.sdp=vcTune(a.sdp);await pc.setLocalDescription(a);send({t:'vc',k:'sdp',d:pc.localDescription.toJSON()})}}
     else if(m.k==='ice'&&m.d){if(pc&&pc.remoteDescription)await pc.addIceCandidate(m.d).catch(()=>{});else icq.push(m.d)}
   }catch(e){}}
 
@@ -3487,7 +3531,7 @@ setInterval(()=>{
 async function micGet(){
   if(vcStream&&vcStream.getAudioTracks().some(t=>t.readyState==='live'))return vcStream;
   try{
-    vcStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    vcStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000,latency:0.02}});
   }catch(err){
     if(err&&(err.name==='OverconstrainedError'||err.name==='ConstraintNotSatisfiedError')){
       vcStream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -4744,6 +4788,7 @@ walk(document.body);draw();
  g('homeStats',function(){return homeStats});g('grantGems',function(){return grantGems});g('front',function(){return front});
  g('LV_REW',function(){return LV_REW});g('LV_COL',function(){return LV_COL});g('lvTier',function(){return lvTier});
  g('renderLvInfo',function(){return renderLvInfo});
+ g('getDb',function(){return getDb});g('watchAd',function(){return watchAd});g('needLogin',function(){return needLogin});g('getFUser',function(){return function(){return fUser}});
  window.__RW=R})();
 
 
@@ -6872,7 +6917,7 @@ $('lrHelp').onclick=()=>{
     front($('lvi'));
   }catch(e){}
 };
-window.openLvRew=openLvRew;window.claimLvRew=claimLvRew;window.fmtCoinRew=fmtCoinRew;
+window.badge=badge;window.openLvRew=openLvRew;try{homeStats()}catch(e){}window.claimLvRew=claimLvRew;window.fmtCoinRew=fmtCoinRew;
 })();
 </script>
 
@@ -7425,6 +7470,8 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
 <script id="mallJs">
 (function(){
+  const {S,$,save,toast,homeStats,getDb,watchAd,needLogin,getFUser}=window.__RW||{};
+  const U=()=>{try{return getFUser?getFUser():null}catch(e){return null}};
   const ensureMallState = () => {
     if(!S.mall || typeof S.mall !== 'object') S.mall = {};
     if(!Array.isArray(S.mall.owned)) S.mall.owned = ['dice_classic','tok_classic','bub_classic','thm_classic','stk_wink','crd_classic','orn_classic','uid_classic','pin_classic','veh_classic','eff_classic'];
@@ -7860,6 +7907,8 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
 <script id="rulesJs">
 (function(){
+  const {S,$,save,toast,homeStats,getDb,watchAd,needLogin,getFUser}=window.__RW||{};
+  const U=()=>{try{return getFUser?getFUser():null}catch(e){return null}};
   let curRTab = 'arrow';
   const boardBgSvg = (inner) => `<svg viewBox="0 0 300 135"><rect width="300" height="135" fill="#d9d9d9"/>
     <rect x="0" y="0" width="110" height="135" fill="#a88b0e"/><rect x="190" y="0" width="110" height="135" fill="#167c2c"/>
@@ -7946,6 +7995,24 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
   if($('modeRulesBtn')) $('modeRulesBtn').onclick = (e) => { e.stopPropagation(); window.openRulesModal((typeof cfg!=='undefined'&&cfg.v)?cfg.v:'arrow'); };
 })();
 </script>
+<style id="profProCss">
+html body #pflv.pfbd{width:64px!important;height:64px!important;margin:-16px 4px -16px -10px!important;border:0!important;background:transparent!important;border-radius:0!important;padding:0!important;box-shadow:none!important;display:block!important;filter:drop-shadow(0 3px 4px #0007)}
+.pfrank{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed #0002}
+.pfrank .rkc{font-weight:900;font-size:.8rem;letter-spacing:.4px;text-transform:uppercase;color:#fff;padding:4px 12px;border-radius:999px;background:linear-gradient(180deg,var(--c),#0006 220%);box-shadow:0 2px 0 #0004,inset 0 1px 0 #fff6;text-shadow:0 1px 2px #0008}
+.pfrank small{font-size:.68rem;opacity:.7;font-weight:700}
+.pfcnt{font-weight:900;font-size:.8rem;color:#b36b00;background:#fff3c4;border-radius:999px;padding:2px 10px}
+.pfach{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 2px}
+.pfach .ach{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;background:#e2ece8;color:#456;text-align:center;min-width:0}
+.pfach .ach i{font-style:normal;font-size:1.35rem;line-height:1.2;filter:grayscale(1);opacity:.55}
+.pfach .ach b{font-size:.58rem;line-height:1.1;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfach .ach small{font-size:.55rem;opacity:.75;font-weight:700}
+.pfach .ach u{display:block;width:80%;height:4px;border-radius:3px;background:#0002;overflow:hidden;margin-top:2px}
+.pfach .ach u s{display:block;height:100%;background:#7c8f99;text-decoration:none}
+.pfach .ach.on{background:linear-gradient(180deg,#ffe98a,#f2b21f);color:#4a2a00;box-shadow:0 2px 0 #b57a00,inset 0 1px 0 #fff9}
+.pfach .ach.on i{filter:none;opacity:1}.pfach .ach.on u s{background:#8a4b00}
+html body #pfa{position:relative;overflow:visible!important}
+html body .pfbd-av{position:absolute!important;right:-14px!important;bottom:-16px!important;left:auto!important;top:auto!important;width:46px!important;height:48px!important;background:none!important;border:0!important;pointer-events:none;filter:drop-shadow(0 2px 3px #0008);z-index:3}
+</style>
 <style id="bigRewCss">
 #bigRewM{z-index:96!important;background:rgba(0,0,0,.78)!important;padding:10px!important}
 .br-w{width:min(95vw,420px);max-height:88dvh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#129666 0%,#095c3e 100%);border:2.5px solid #68f7c5;box-shadow:0 20px 50px rgba(0,0,0,.7);color:#fff}
@@ -7986,6 +8053,8 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
 <script id="bigRewJs">
 (function(){
+  const {S,$,save,toast,homeStats,getDb,watchAd,needLogin,getFUser}=window.__RW||{};
+  const U=()=>{try{return getFUser?getFUser():null}catch(e){return null}};
   const INV_COINS = 10000;
   const INV_GEMS = 100;
   const MILESTONES = [
@@ -8011,7 +8080,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
     if(!Array.isArray(S.inv.claimedIds)) S.inv.claimedIds = [];
   };
 
-  const getMyRefCode = () => (S.pid ? String(S.pid) : (typeof fUser!=='undefined'&&fUser&&fUser.uid ? fUser.uid : '123LUDO'));
+  const getMyRefCode = () => (S.pid ? String(S.pid) : (U()&&U().uid ? U().uid : '123LUDO'));
   const getInviteUrl = () => 'https://123ludo-official.github.io/123-Ludo/?ref=' + encodeURIComponent(getMyRefCode());
 
   const updateBigNavBadge = () => {
@@ -8036,12 +8105,12 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
   const syncReferralSystem = () => {
     try{
-      if(typeof fUser === 'undefined' || !fUser || !fUser.uid) return;
+      if(!U() || !U().uid) return;
       const db = typeof getDb === 'function' ? getDb() : null;
       if(!db) return;
-      const uid = fUser.uid;
+      const uid = U().uid;
       const myCode = getMyRefCode();
-      db.ref('refCodes/' + myCode).set(uid).catch(()=>{});
+      if(window.__refSet!==uid){window.__refSet=uid;db.ref('refCodes/' + myCode).set(uid).catch(()=>{});}
 
       if(invRefBound !== uid){
         invRefBound = uid;
@@ -8073,10 +8142,10 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
   const applyReferralCode = async (rawCode, silent) => {
     const code = (rawCode || '').trim();
     if(!code){ if(!silent && typeof toast==='function') toast('Invite code daalein'); return; }
-    if(typeof fUser === 'undefined' || !fUser || !fUser.uid){ if(!silent && typeof toast==='function') toast('Pehle login karein'); return; }
+    if(!U() || !U().uid){ if(!silent && typeof toast==='function') toast('Pehle login karein'); return; }
     if(S.refBy){ if(!silent && typeof toast==='function') toast('Aap pehle hi invite code use kar chuke hain'); return; }
     const myCode = getMyRefCode();
-    if(code === myCode || code === fUser.uid){
+    if(code === myCode || code === U().uid){
       localStorage.removeItem('ludoPendingRef');
       if(!silent && typeof toast==='function') toast('Apna khud ka code use nahi kar sakte');
       return;
@@ -8084,7 +8153,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
     const db = typeof getDb === 'function' ? getDb() : null;
     if(!db) return;
     try{
-      const prevSnap = await db.ref('users/' + fUser.uid + '/refBy').once('value').catch(()=>({val:()=>null}));
+      const prevSnap = await db.ref('users/' + U().uid + '/refBy').once('value').catch(()=>({val:()=>null}));
       if(prevSnap && prevSnap.val()){
         S.refBy = prevSnap.val(); save();
         localStorage.removeItem('ludoPendingRef');
@@ -8100,7 +8169,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
         if(!silent && typeof toast==='function') toast('❌ Yeh Invite Code sahi nahi hai');
         return;
       }
-      if(invUid === fUser.uid){
+      if(invUid === U().uid){
         localStorage.removeItem('ludoPendingRef');
         if(!silent && typeof toast==='function') toast('Apna khud ka code use nahi kar sakte');
         return;
@@ -8108,13 +8177,13 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
       // Write invite under invites/ AND fallback to inbox/ if rules restrict invites/
       let wrote = false;
       try{
-        await db.ref('invites/' + invUid + '/' + fUser.uid).set({name: S.name || 'Player', ts: Date.now(), claimed: false});
+        await db.ref('invites/' + invUid + '/' + U().uid).set({name: S.name || 'Player', ts: Date.now(), claimed: false});
         wrote = true;
       }catch(e){}
       if(!wrote){
-        await db.ref('inbox/' + invUid).push({type: 'invite', fromUid: fUser.uid, name: S.name || 'Player', ts: Date.now(), claimed: false});
+        await db.ref('inbox/' + invUid).push({type: 'invite', fromUid: U().uid, name: S.name || 'Player', ts: Date.now(), claimed: false});
       }
-      try{ await db.ref('users/' + fUser.uid + '/refBy').set(invUid); }catch(e){}
+      try{ await db.ref('users/' + U().uid + '/refBy').set(invUid); }catch(e){}
       S.refBy = invUid;
       S.coins = (S.coins || 0) + 500;
       save();
@@ -8232,7 +8301,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
           if(typeof homeStats === 'function') homeStats();
           try{
             const db = getDb();
-            if(db && fUser && fUser.uid){ db.ref('invites/' + fUser.uid + '/' + fid + '/claimed').set(true).catch(()=>{}); const _ik=liveInvites[fid]&&liveInvites[fid].inboxKey; if(_ik) db.ref('inbox/' + fUser.uid + '/' + _ik + '/claimed').set(true).catch(()=>{}); }
+            if(db && U() && U().uid){ db.ref('invites/' + U().uid + '/' + fid + '/claimed').set(true).catch(()=>{}); const _ik=liveInvites[fid]&&liveInvites[fid].inboxKey; if(_ik) db.ref('inbox/' + U().uid + '/' + _ik + '/claimed').set(true).catch(()=>{}); }
           }catch(e){}
           updateBigNavBadge();
           renderBigReward();
@@ -8278,7 +8347,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
   $('brClose').onclick = () => $('bigRewM').style.display = 'none';
   if($('navCh')) $('navCh').onclick = () => window.openBigReward();
-  setInterval(syncReferralSystem, 3500);
+  setInterval(()=>{const g=document.getElementById('game');if(g&&getComputedStyle(g).display!=='none')return;syncReferralSystem()}, 20000);
   setTimeout(syncReferralSystem, 1200);
 })();
 </script>

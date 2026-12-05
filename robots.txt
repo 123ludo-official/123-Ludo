@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://123ludo-official.github.io/123-Ludo/sitemap.xml

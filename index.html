@@ -491,17 +491,29 @@ window.__libsDone=false;
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
     'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
-  ],fbLeft=fb.length;
+  ];
   function fin(){if(window.__libsDone)return;window.__libsDone=true;try{window.__authBoot&&window.__authBoot()}catch(e){console.error(e)}}
+  window.__loadFbLibs=function(cb){
+    if(window.firebase&&firebase.auth&&firebase.database){fin();cb&&cb(true);return}
+    var idx=0;
+    function next(){
+      if(idx>=fb.length){
+        var ok=!!(window.firebase&&firebase.auth&&firebase.database);
+        if(ok)fin();
+        cb&&cb(ok);
+        return;
+      }
+      var src=fb[idx++],sc=document.createElement('script'),done=false;
+      sc.async=false;sc.src=src;
+      function one(){if(done)return;done=true;clearTimeout(tm);next()}
+      sc.onload=one;sc.onerror=one;
+      var tm=setTimeout(one,12000);
+      document.head.appendChild(sc);
+    }
+    next();
+  };
   if(navigator.onLine===false){window.__authReady=true;window.__bootReady=true;fin();return}
-  fb.forEach(function(src){
-    var sc=document.createElement('script'),done=false;
-    sc.async=false;sc.src=src;
-    function one(){if(done)return;done=true;clearTimeout(tm);if(--fbLeft<=0)fin()}
-    sc.onload=one;sc.onerror=one;
-    var tm=setTimeout(one,6000);
-    document.head.appendChild(sc);
-  });
+  window.__loadFbLibs(function(){fin()});
 })();
 </script>
 <script>
@@ -1838,7 +1850,7 @@ function drawBoard(){
   for(let p=0;p<4;p++)s+=`<text id="lk${p}" x="${HOME[p][0][0]+.5}" y="${HOME[p][0][1]+.75}" font-size=".66" text-anchor="middle" class="lkt" style="display:none;transform-origin:${HOME[p][0][0]+.5}px ${HOME[p][0][1]+.5}px">🔒</text>`;
   /* realistic 3D-lathed physical Ludo pawns (no cartoon eyes/owls) */
   for(let p=0;p<4;p++)for(let i=0;i<4;i++)s+=`<g class="tk" id="t${p}${i}" style="display:none">`+
-    `<ellipse class="hr" cy=".06" rx=".46" ry=".52" fill="#f3d06b33" stroke="#f3d06b" stroke-width=".075" opacity="0"/>`+
+    `<circle class="tk-hit" r=".56" fill="transparent"/><ellipse class="hr" cy=".06" rx=".46" ry=".52" fill="#f3d06b33" stroke="#f3d06b" stroke-width=".075" opacity="0"/>`+
     `<ellipse cx=".03" cy=".42" rx=".36" ry=".115" fill="#000" opacity=".48"/>`+
     `<ellipse cy=".33" rx=".33" ry=".125" fill="${D[p]}" stroke="#0005" stroke-width=".025"/>`+
     `<ellipse cy=".29" rx=".32" ry=".115" fill="url(#pawnBase${p})" stroke="#fff6" stroke-width=".02"/>`+
@@ -1862,24 +1874,27 @@ function xy(p,i){const q=pos[p][i];
   return[6.8+(i%2)*.4,6.8+(i>>1)*.4]}
 function FLIPV(){return !!(ONL&&mySeat===1)}
 function layout(){
-  try{const b=$('bd'),fl=FLIPV();if(b&&b._fl!==fl){b._fl=fl;b.style.transform=fl?'rotate(180deg) translateZ(0)':'translateZ(0)';b.classList.toggle('fl',fl)}}catch(e){}
-  const g={},fl=FLIPV(),canPick=phase==='pick'&&human.includes(cur);
+  const bdEl=$('bd');
+  const fl=FLIPV(),canPick=phase==='pick'&&human.includes(cur);
+  try{if(bdEl){if(bdEl._fl!==fl){bdEl._fl=fl;bdEl.style.transform=fl?'rotate(180deg) translateZ(0)':'translateZ(0)';bdEl.classList.toggle('fl',fl)}if(bdEl._pk!==canPick){bdEl._pk=canPick;bdEl.classList.toggle('picking',canPick)}}}catch(e){}
+  const g={};
   act.forEach(p=>pos[p].forEach((_,i)=>{const c=xy(p,i),k=c[0]+','+c[1];(g[k]=g[k]||[]).push([p,i,c])}));
   Object.values(g).forEach(a=>a.forEach((t,k)=>{
     const [p,i,c]=t,fin=pos[p][i]===56;let sc=1.18,dx=0,dy=0;
     if(fin)sc=.5;else if(a.length>1){sc=.78;dx=((k%2)-.5)*.5;dy=(((k>>1)%2)-.5)*.5}
-    const e=$('t'+p+i);if(e.style.display!=='')e.style.display='';
+    const e=$('t'+p+i);if(!e)return;
+    if(e.style.display!=='')e.style.display='';
     const tr=`translate(${c[0]+.5+dx}px,${c[1]+.5+dy}px) ${fl?'rotate(180deg) ':''}scale(${sc})`;
     if(e._tr!==tr){e._tr=tr;e.style.transform=tr}
     const hl=canPick&&p===cur&&mv.includes(i);
-    if(e._hl!==hl){e._hl=hl;e.classList.toggle('hl',hl)}
+    if(e._hl!==hl){e._hl=hl;e.classList.toggle('hl',hl);if(hl&&e.parentNode)e.parentNode.appendChild(e)}
   }));
 }
 function label(p){if(ONL)return p===mySeat?S.name:((oppName||'Dost')+(absent?' 💤':''));if(mode===1)return p===3?S.name:(FK?FK.n:(window.__botPersona&&window.__botPersona.n||'Ayesha Khan'));return N[p]}
 function movable(){const r=[];pos[cur].forEach((q,i)=>{if(q<0?roll===6:(q+roll<=56&&((variant!=='master'&&variant!=='quick')||capd[cur]||q>50||q+roll<=50)))r.push(i)});return r}
 function captures(p,i){const q=pos[p][i];if(q<0&&roll!==6)return 0;const n=q<0?0:q+roll;if(n>50)return 0;const a=(START[p]+n)%52;if(SAFE.has(a))return 0;
   let k=0;act.forEach(o=>{if(o!==p)pos[o].forEach(v=>{if(v>=0&&v<=50&&(START[o]+v)%52===a)k++})});if(variant==='arrow'&&[4,17,30,43,9,22,35,48].includes(n)&&k>=2)return 0;return k}
-function score(i){const q=pos[cur][i];let s=q;if(captures(cur,i))s+=100;if(q>=0&&q+roll===56)s+=80;if(q<0)s+=50;if(q>=0&&q+roll>50)s+=20;if(variant==='arrow'){const _tn=q<0?0:q+roll;if(_tn===48)s+=65;else if([9,22,35].includes(_tn))s+=45;else if([4,17,30,43].includes(_tn))s+=32;}return s}
+function score(i){const q=pos[cur][i];let s=q;if(captures(cur,i))s+=100;if(q>=0&&q+roll===56)s+=80;if(q<0)s+=50;if(q>=0&&q+roll>50)s+=20;const _tn=q<0?0:q+roll;if(_tn<=50&&SAFE.has((START[cur]+_tn)%52))s+=25;if(q>=0&&q<=50&&SAFE.has((START[cur]+q)%52))s-=12;if(variant==='arrow'){if(_tn===48)s+=65;else if([9,22,35].includes(_tn))s+=45;else if([4,17,30,43].includes(_tn))s+=32;}return s}
 function update(){
   const bar=$('bar');if(bar&&bar.style.display!=='none')bar.innerHTML=act.map(p=>`<div class="chip ${p===cur?'on':''}"><i style="background:radial-gradient(circle at 35% 30%,#fff,${C[p]} 45%,${D[p]})"></i>${label(p)}</div>`).join('');
   const hw=$('hw'),hg=$('hg'),sw=String(S.wins),scn=fmtK(S.coins);
@@ -1901,8 +1916,9 @@ function update(){
 }
 const say=t=>$('msg').textContent=t;
 function doRoll(fv){
-  rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||(1+(Math.random()*6|0));face(rv);void dd.offsetWidth;dd.classList.add('roll');let n=0;
-  const iv=setInterval(()=>{diceTick(n);if(++n>2){clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),1000);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}if(mode===1&&!human.includes(cur)&&Math.random()<.45)botReactEvent('six',cur)}shown=roll;update();after()}},70);
+  if(over)return;
+  rollingF=true;shown=0;busy=true;update();say('');const dd=$('d'+cur);dd.classList.remove('land');clearTimeout(dd._lt);const rv=fv||(1+(Math.random()*6|0));face(1+(Math.random()*6|0));void dd.offsetWidth;dd.classList.add('roll');let n=0;
+  const iv=setInterval(()=>{if(over){clearInterval(iv);rollingF=false;busy=false;return}diceTick(n);if(++n<=2){face(1+(Math.random()*6|0));return}clearInterval(iv);dd.classList.remove('roll');roll=rv;bankSnap=bank.slice();sixPrev=sc[cur];sc[cur]=roll===6?sc[cur]+1:0;diceLand();if(ONL&&!fv&&human.includes(cur))queueRoll(roll);face(roll);dd.classList.add('land');dd._lt=setTimeout(()=>dd.classList.remove('land'),650);if(roll===6){sixSfx();try{window.__boardFireBoost&&window.__boardFireBoost(3800)}catch(e){}if(mode===1&&!human.includes(cur)&&Math.random()<.45)botReactEvent('six',cur)}shown=roll;update();after()},62);
 }
 function after(){
   /* Naya rule: 6 aaye to goti nahi chalti, dobara dice. 3 six lagatar = sab 6 khatam. Warna jama hui chaalen chali jati hain */
@@ -1973,13 +1989,13 @@ function move(i){
   if(ONL&&human.includes(cur))send({t:'move',i,r:roll});
   const p=cur,q=pos[p][i],cap=captures(p,i),tgt=q<0?0:q+roll;let k=q;
   phase='wait';update();
-  const tkEl=$('t'+p+i),HOP_MS=155;
+  const tkEl=$('t'+p+i),HOP_MS=110;
   if(tkEl)tkEl.style.willChange='transform';
   const step=()=>{
+    if(over){if(tkEl)tkEl.style.willChange='auto';return}
     if(k<tgt){
       k=k<0?0:k+1;pos[p][i]=k;hop2(k);layout();
-      try{tkEl.animate([{translate:'0 0',easing:'cubic-bezier(.25,.8,.25,1)'},{translate:'0 -.38px',easing:'cubic-bezier(.5,0,.75,.5)'},{translate:'0 0'}],{duration:HOP_MS})}catch(e){}
-      setTimeout(()=>requestAnimationFrame(step),HOP_MS-8);
+      setTimeout(()=>requestAnimationFrame(step),HOP_MS);
     }else{
       if(tkEl)tkEl.style.willChange='auto';
       fin(i,q,cap);
@@ -2043,7 +2059,7 @@ function next(extra){
   if(ONL&&pendHand)sendSnap();
   if(!human.includes(cur)){busy=true;update();if(ONL){if(absent){say('Samne wala door hai, auto chal raha hai');setTimeout(()=>{if(absent&&!human.includes(cur)&&phase==='roll'&&!rollingF)doRoll()},S.speed)}else say('Samne wale ki baari');return}say('Bot chal raha hai');setTimeout(doRoll,Math.min(S.speed||350,240))}else{say('Dice phenkein');turnDing()}
 }
-function begin(m){try{window.__admobBridge&&window.__admobBridge.hideBanner()}catch(e){}try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'50 Bot':(m===1?'Bot':'Offline')))}catch(e){}
+function begin(m){try{clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null}catch(e){}try{window.__admobBridge&&window.__admobBridge.hideBanner()}catch(e){}try{window.__gameFrom=($('onl')&&$('onl').style.display==='flex')||($('msu')&&$('msu').style.display==='flex')?'msu':'setup'}catch(e){window.__gameFrom='setup'}try{setAct(ONL?'Online':(FK?'50 Bot':(m===1?'Bot':'Offline')))}catch(e){}
   if(!BOTM)FK=null;BOTM=false;
   if(m===1&&!FK&&typeof FKN!=='undefined'){const bi=Math.random()*FKN.length|0,CITIES=['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad','Multan'];window.__botPersona={n:FKN[bi],city:CITIES[bi%CITIES.length],dp:typeof fkDP==='function'?fkDP(bi+(Math.random()*4|0)):''}}else if(FK){window.__botPersona=Object.assign({city:'Lahore'},FK)}
   if(m===1&&FK){if(S.coins<stake){toast('Coins kam hain, '+stake+' chahiye');return}S.coins-=stake;save();dtAdd('online',1)}
@@ -2069,7 +2085,7 @@ $('again').onclick=()=>{
 function exitToHome(){try{window.__admobBridge&&window.__admobBridge.showBanner()}catch(e){}
   over=true;busy=false;rollingF=false;pendX=false;pickMulti=false;selV=null;mv=[];pq=[];sc=[0,0,0,0];bank=[];
   ONL=false;started=false;BOTM=false;FK=null;absent=false;
-  try{clearInterval(vcJoinT);clearInterval(pumpT);clearInterval(hbT);clearInterval(wdT)}catch(e){}
+  try{clearTimeout(nxT);clearTimeout(mvT);clearTimeout(rrT);rrT=null;clearInterval(vcJoinT);clearInterval(pumpT);clearInterval(hbT);clearInterval(wdT)}catch(e){}
   try{if(typeof stopSearch==='function')stopSearch()}catch(e){}
   try{if(curRoom&&isHost&&getDb())getDb().ref('ludo/live/'+curRoom).remove()}catch(e){}
   try{if(typeof dropCh==='function')dropCh()}catch(e){}
@@ -3131,24 +3147,52 @@ function loadCloud(v){
   if(typeof v.photo==='string'&&(v.photo===''||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.photo)))S.photo=v.photo;
   if(v.dt){S.dt=v.dt;if(!S.dt.cl)S.dt.cl={}}}
 async function makePid(db,u){
+  if(S.pid&&S.uid===u.uid)return S.pid;
   for(let i=0;i<6;i++){
-    const r=await db.ref('meta/nextId').transaction(c=>c==null?100001:c+1);
-    if(!r.committed)continue;const id=r.snapshot.val();
-    try{await db.ref('ids/'+id).set(u.uid);return id}catch(e){}}
-  throw new Error('ID nahi ban saki')}
+    try{
+      const r=await db.ref('meta/nextId').transaction(c=>c==null?100001:c+1);
+      if(!r.committed)continue;
+      const id=r.snapshot.val();
+      try{await db.ref('ids/'+id).set(u.uid);return id}catch(e){}
+    }catch(e){break}
+  }
+  /* Fallback agar meta/nextId ya ids/ rules blocked hon to deterministic unique 7-digit ID */
+  let h=0;const s=String(u.uid||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  const fid=2000000+(h%7999999);
+  try{await db.ref('ids/'+fid).set(u.uid)}catch(e){}
+  return fid}
 function setLgMsg(tx,ok){const m=$('lgMsg');if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx||''}}
+function fbAuthErrMsg(e){
+  const c=(e&&e.code)||'',m=(e&&e.message)||'';
+  if(c==='auth/unauthorized-domain')return 'Ye domain Firebase Authorized Domains mein add nahi hai ('+location.hostname+')';
+  if(c==='auth/operation-not-allowed')return 'Firebase Console mein ye Login method (Google / Email) enable karein';
+  if(c==='auth/operation-not-supported-in-this-environment')return 'Is browser/file mein Google popup nahi chalta — Email/Password se Login karein';
+  if(c==='auth/network-request-failed')return 'Internet connection kamzor ya band hai, dobara try karein';
+  if(c==='auth/too-many-requests')return 'Bohat zyada koshish — thori der baad try karein';
+  return 'Login fail: '+(c||m||'Unknown error');
+}
 function googleLogin(){
+  if(location.protocol==='file:'){setLgMsg('Local file par Google Login nahi chalta — Email/Password se Login karein',false);toast('Email/Password se Login karein');return}
   if(!authOK()){
-    if(!window.__libsDone){setLgMsg('⏳ Login load ho raha hai...',true);window.__pendingLogin=()=>googleLogin();return}
+    if(!window.__libsDone||window.__loadFbLibs){
+      setLgMsg('⏳ Firebase load ho raha hai...',true);
+      window.__pendingLogin=()=>googleLogin();
+      window.__loadFbLibs&&window.__loadFbLibs(ok=>{if(!ok)setLgMsg('❌ Firebase load nahi hua — internet check karein',false)});
+      return;
+    }
     toast('Login abhi set nahi hua (Firebase key chahiye)');return;
   }
   setLgMsg('⏳ Google se login ho raha hai...',true);
   const au=fbApp().auth(),pr=new firebase.auth.GoogleAuthProvider();
+  try{pr.setCustomParameters({prompt:'select_account'})}catch(e){}
   au.signInWithPopup(pr).catch(e=>{
     const c=e&&e.code;
-    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')au.signInWithRedirect(pr);
-    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'){setLgMsg('Login fail: '+(c||e.message),false);toast('Login fail: '+(c||e.message))}
-    else setLgMsg('',true);
+    if(c==='auth/popup-blocked'){
+      setLgMsg('⏳ Google page par redirect ho raha hai...',true);
+      au.signInWithRedirect(pr).catch(re=>{const msg=fbAuthErrMsg(re);setLgMsg(msg,false);toast(msg)});
+    }else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'){
+      const msg=fbAuthErrMsg(e);setLgMsg(msg,false);toast(msg);
+    }else setLgMsg('',true);
   })}
 function logout(){
   if(!confirm('Logout karein? Is phone se aapka data hat jayega (cloud mein safe rehta hai).'))return;
@@ -3174,12 +3218,13 @@ async function onUser(u){
     const [uSnap,admSnap]=await withTimeout(Promise.all([
       db.ref('users/'+u.uid).once('value'),
       db.ref('admins/'+u.uid).once('value').catch(()=>({val:()=>false}))
-    ]),5500);
+    ]),15000);
     const v=uSnap.val();
     const prov=(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||'';
     if(v&&v.pid){loadCloud(v);S.pid=v.pid}
     else{const pid=await makePid(db,u);S.pid=pid;
-      await db.ref('users/'+u.uid).set(Object.assign(cloudData(),{pid,email:u.email||'',provider:prov,created:Date.now(),ts:firebase.database.ServerValue.TIMESTAMP,coins:Math.min(S.coins||0,500),gems:0}))}
+      try{await db.ref('users/'+u.uid).set(Object.assign(cloudData(),{pid,email:u.email||'',provider:prov,created:Date.now(),ts:firebase.database.ServerValue.TIMESTAMP,coins:Math.min(S.coins||0,500),gems:0}))}
+      catch(we){toast('⚠ Firebase Rules error (users write denied): '+(we.code||we.message))}}
     S.uid=u.uid;if(!S.name||S.name==='Player')S.name=((u.displayName||'Player').split(' ')[0]).slice(0,12);
     cpC=(v&&v.pid)?(+v.coins||0):Math.min(S.coins||0,500);cReady=true;cLast=(cpC===S.coins)?JSON.stringify(cloudData()):'';save();homeStats();window.__bootReady=true;
     gmRef=db.ref('users/'+u.uid+'/gems');gmRef.on('value',x=>{S.gems=Math.max(0,+x.val()||0);save();homeStats()});
@@ -3212,8 +3257,12 @@ async function onUser(u){
     toast('✅ Login ho gaya • ID '+S.pid);
   }catch(e){
     window.__bootReady=true;
-    if(e&&e.message==='timeout')toast('Network slow hai — cached ID chal rahi hai');
-    else toast('Cloud error: '+((e&&(e.code||e.message))||e));
+    if(S.pid&&S.uid===u.uid){cReady=true}
+    if(e&&e.message==='timeout')toast(S.pid?'Network slow hai — cached ID chal rahi hai':'Firebase server se jawab nahi aaya, internet check karein');
+    else{
+      const em=String((e&&(e.code||e.message))||e);
+      toast(em.toLowerCase().includes('permission')?'⚠ Firebase Database Rules expire/band hain (permission denied)':'Cloud error: '+em);
+    }
   }
   renderAcct()}
 function applyGrant(snap){
@@ -3240,7 +3289,7 @@ function renderAcct(){
     $('acCp').onclick=()=>{try{navigator.clipboard.writeText(String(S.pid||''))}catch(e){}toast('ID copy ho gayi')};
     $('acOut').onclick=logout}
   else b.innerHTML=authOK()?(!window.__authReady?'<div style="margin-bottom:8px">⏳ Account check ho raha hai...</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>':'<div style="margin-bottom:8px">⚠ Guest mode — coins sirf is phone mein hain</div><button class="gb y" id="acIn" style="width:100%">🔐 Login / Sign up</button>'):'<div>⚠ Login abhi set nahi hua (code mein Firebase key daalni hai)</div>';
-  if(!fUser&&authOK())$('acIn').onclick=()=>{window.__retToStg=true;$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex'};
+  if(!fUser&&authOK())$('acIn').onclick=()=>{window.__retToStg=true;$('stg').style.display='none';$('acM').style.display='none';$('lgo').style.display='flex';$('lgo').style.zIndex='50';try{front($('lgo'))}catch(e){}};
   const bLo=$('stLo'),bAc=$('stAc');
   if(bLo&&bAc){
     if(fUser){bLo.textContent='Log Out';bLo.className='gb';bAc.textContent='Account Center';bAc.className='gb y'}
@@ -3250,7 +3299,12 @@ function renderAcct(){
 $('lgG').onclick=googleLogin;
 function emailAuth(up){
   if(!authOK()){
-    if(!window.__libsDone){setLgMsg('⏳ Login load ho raha hai...',true);window.__pendingLogin=()=>emailAuth(up);return}
+    if(!window.__libsDone||window.__loadFbLibs){
+      setLgMsg('⏳ Firebase load ho raha hai...',true);
+      window.__pendingLogin=()=>emailAuth(up);
+      window.__loadFbLibs&&window.__loadFbLibs(ok=>{if(!ok)setLgMsg('❌ Firebase load nahi hua — internet check karein',false)});
+      return;
+    }
     toast('Login abhi set nahi hua (Firebase key chahiye)');return;
   }
   const e=$('lgE').value.trim(),p=$('lgP').value;
@@ -3268,6 +3322,7 @@ function emailAuth(up){
       'Fail: '+(c||er.message);
     setLgMsg(msg,false);toast(msg)})}
 $('lgIn').onclick=()=>emailAuth(0);$('lgUp').onclick=()=>emailAuth(1);
+$('lgP').onkeydown=e=>{if(e.key==='Enter')emailAuth(0)};
 $('lgFp').onclick=()=>{
   const m=$('lgMsg');
   const setM=(tx,ok)=>{if(m){m.style.color=ok?'#9ff7c8':'#ffd180';m.textContent=tx}toast(tx)};
@@ -3306,7 +3361,7 @@ try{
  $('stPp').onclick=()=>{if(LINKS.privacy&&/^https?:\/\//.test(LINKS.privacy))lnOpen(LINKS.privacy,'Privacy Policy');else showLegal('🔒 Privacy Policy','123 Ludo sirf game profile (Naam, Player ID, Email, Stats, aur optional Avatar) save karta hai taake aapka progress aur coins safe rahein.\n\nAapke passwords kabhi store ya share nahi kiye jate. Login aur cloud sync Firebase ke secure servers par chalta hai.')};
  $('stTs').onclick=()=>{if(LINKS.terms&&/^https?:\/\//.test(LINKS.terms))lnOpen(LINKS.terms,'Terms of Service');else showLegal('📜 Terms of Service','1) 123 Ludo sirf entertainment ke liye hai. Game ke Coins aur Diamonds virtual items hain aur inki koi real-world cash value nahi hai.\n2) Cheating, abuse, ya fake/offensive profile upload karne par account ban kiya ja sakta hai.\n3) Game rules aur features waqt ke sath update ho sakte hain.')};
  $('stCp').onclick=()=>showLegal('© Copyright & DMCA Notice','© 2026 123 Ludo. All Rights Reserved.\n\n• Is game ka board design, SVG graphics, sound effects, aur game code 123 Ludo ke liye custom-built hain aur kisi third-party Ludo brand se munsalik nahi hain.\n• User-uploaded profile photos Owner review (moderation) ke baad hi live hoti hain.\n• Agar kisi content par aapko copyright ya DMCA concern ho to neeche "Report / Contact Owner" button se foran rabta karein — report milne par content review kar ke hata diya jayega.');
- const openLgoFromStg=isUp=>{window.__retToStg=true;$('stg').style.display='none';$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}try{const b=$(isUp?'lgUp':'lgIn');if(b){b.style.outline='3px solid #fff';setTimeout(()=>{b.style.outline=''},1200)}$('lgE').focus()}catch(e){}};
+ const openLgoFromStg=isUp=>{window.__retToStg=true;$('stg').style.display='none';$('lgo').style.display='flex';$('lgo').style.zIndex='50';try{front($('lgo'))}catch(e){}try{const b=$(isUp?'lgUp':'lgIn');if(b){b.style.outline='3px solid #fff';setTimeout(()=>{b.style.outline=''},1200)}$('lgE').focus()}catch(e){}};
  $('stLo').onclick=()=>{if(fUser){logout()}else{openLgoFromStg(false)}};
  $('stAc').onclick=()=>{if(fUser){renderAcct();$('acM').style.display='flex'}else{openLgoFromStg(true)}};
  $('acX').onclick=()=>$('acM').style.display='none';
@@ -3489,12 +3544,23 @@ function bindLiveVs(){
   },()=>{});
 }
 window.__authBoot=function(){
-  if(window.__authDone)return;window.__authDone=1;
+  if(window.__authDone)return;
   try{bindLiveVs()}catch(e){}
   renderAcct();
   if(!authOK()){authSeen=true;window.__bootReady=true;return}
+  window.__authDone=1;
   const au=fbApp().auth();
-  au.getRedirectResult().catch(()=>{});
+  au.getRedirectResult().then(res=>{
+    if(res&&res.user){setLgMsg('✅ Google login kamyab!',true)}
+  }).catch(er=>{
+    const c=(er&&er.code)||'';
+    if(c){
+      const msg=fbAuthErrMsg(er);
+      setLgMsg(msg,false);toast(msg);
+      $('lgo').style.display='flex';$('lgo').style.zIndex='50';
+      try{front($('lgo'))}catch(e){}
+    }
+  });
   au.onAuthStateChanged(onUser);
   if(window.__pendingLogin){const fn=window.__pendingLogin;window.__pendingLogin=null;try{fn()}catch(e){}}};
 renderAcct();if(window.__libsDone)window.__authBoot();
@@ -4062,7 +4128,7 @@ function needLogin(){
   if(fUser)return false;
   if(authOK()||!window.__libsDone){$('lgo').style.display='flex';try{front($('lgo'))}catch(e){}}else toast('Login abhi set nahi hua');
   return true}
-function openShop(t){if(needLogin())return;if(!t&&typeof window.openMall==='function'){window.openMall('home');return}shTab=(t==='g')?'g':'c';{const tb=document.querySelector('#shp .tabs');if(tb)tb.style.display=t?'none':'flex'}renderShop();$('shp').style.display='flex';loadPacks(()=>{if($('shp').style.display==='flex'&&shTab!=='o')renderShop()})}
+function openShop(t){if(!t&&typeof window.openMall==='function'){window.openMall('home');return}if(needLogin())return;shTab=(t==='g')?'g':'c';{const tb=document.querySelector('#shp .tabs');if(tb)tb.style.display=t?'none':'flex'}renderShop();$('shp').style.display='flex';try{front($('shp'))}catch(e){}loadPacks(()=>{if($('shp').style.display==='flex'&&shTab!=='o')renderShop()})}
 $('cart').onclick=()=>openShop();$("plC").onclick=()=>openShop('c');$("plG").onclick=()=>openShop("g");$('shx').onclick=()=>$('shp').style.display='none';
 ['c','g','o'].forEach(k=>$('shT'+k).onclick=()=>{shTab=k;renderShop()});
 function renderShop(){
@@ -4690,24 +4756,38 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   bd.onclick=close;
   back.onclick=quit;
   const gameVis=()=>{const g=$('game');return g&&getComputedStyle(g).display!=='none'};
-  const mark=()=>{try{history.pushState({lr:1},'')}catch(e){}};
+  const mark=()=>{try{if(!history.state||!history.state.lr)history.pushState({lr:1},'')}catch(e){}};
+  const armBack=()=>{try{history.pushState({lr:1},'')}catch(e){}};
   mark();
+  let _armedOnce=false;
+  const _armOnGesture=()=>{if(_armedOnce)return;_armedOnce=true;armBack()};
+  window.addEventListener('pointerdown',_armOnGesture,{passive:true,capture:true});
+  window.addEventListener('touchstart',_armOnGesture,{passive:true,capture:true});
   const isOpen=id=>{const e=$(id);return !!(e&&getComputedStyle(e).display!=='none')};
   const closeTop=()=>{
+    const mp=$('mallPop');
+    if(isOpen('mallM')&&mp&&mp.classList.contains('on')){mp.classList.remove('on');return true}
     const order=[
       ['qz',()=>qz.style.display='none'],
+      ['pay','#pyx'],
+      ['evd','#evdo'],
+      ['lvi','#lviX'],
+      ['rulesM','#rulClose'],
+      ['mallM','#mallClose'],
       ['drM','#drClose'],
       ['fxD','#fxDx'],
       ['fxC','#fxCx'],
       ['acM','#acX'],
       ['lgo','#lgS'],
       ['pfe','.spx,.ppx'],
-      ['pfv','.spx,.ppx'],
+      ['pfv','#pfx,.mx,.spx,.ppx'],
       ['prof','#pcl'],
       ['adm','#px1'],
+      ['adm2','#adm2X,.spx,.ppx'],
       ['own','#owx'],
       ['shp','#shx'],
       ['evp','.spx,.ppx'],
+      ['dtp','.spx,.ppx'],
       ['rmD',()=>{$('rmD').style.display='none'}],
       ['rmSt','#rmStX'],
       ['rmC','#rmCx'],
@@ -4745,7 +4825,16 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
     return closeTop();
   };
   window.__ludoBack=goBack;
-  window.addEventListener('popstate',()=>{mark();goBack()});
+  let _lastPopExit=0;
+  window.addEventListener('popstate',()=>{
+    armBack();
+    if(goBack())return;
+    const now=Date.now();
+    if(now-_lastPopExit>2000){
+      _lastPopExit=now;
+      try{toast('Exit ke liye dobara Back dabayein')}catch(e){}
+    }
+  });
   document.body.classList.toggle('nochat',!!S.chatOff);
 })();
 })();
@@ -5051,7 +5140,7 @@ walk(document.body);draw();
  g('homeStats',function(){return homeStats});g('grantGems',function(){return grantGems});g('front',function(){return front});
  g('LV_REW',function(){return LV_REW});g('LV_COL',function(){return LV_COL});g('lvTier',function(){return lvTier});
  g('renderLvInfo',function(){return renderLvInfo});
- g('getDb',function(){return getDb});g('A5',function(){return A5});g('spendGems',function(){return spendGems});g('grantGems2',function(){return grantGems});g('watchAd',function(){return watchAd});g('needLogin',function(){return needLogin});g('getFUser',function(){return function(){return fUser}});
+ g('getDb',function(){return getDb});g('A5',function(){return A5});g('spendGems',function(){return spendGems});g('grantGems2',function(){return grantGems});g('watchAd',function(){return watchAd});g('needLogin',function(){return needLogin});g('getFUser',function(){return function(){return fUser}});g('openShop',function(){return openShop});
  window.__RW=R})();
 
 
@@ -7530,9 +7619,11 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 #game .dice.land{animation:diceLandPop .28s cubic-bezier(.22,1,.36,1)}
 @keyframes diceLandPop{0%{transform:scale(1.22)}60%{transform:scale(.94)}100%{transform:scale(1)}}
 
-#bd .tk{transition:transform .14s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
-#bd .tk.hl{animation:tkReadyHop .85s ease-in-out infinite}
-@keyframes tkReadyHop{0%,100%{filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 4px #fff8)}50%{filter:drop-shadow(0 5px 6px #000c) drop-shadow(0 0 9px #ffe46b)}}
+#bd .tk{transition:transform .102s cubic-bezier(.22,1,.36,1)!important;will-change:transform;cursor:pointer}
+#bd.picking .tk:not(.hl){pointer-events:none}
+#bd .tk.hl{animation:none!important}
+#bd .tk.hl .hr{animation:tkRingPulse .8s ease-in-out infinite}
+@keyframes tkRingPulse{0%,100%{opacity:.55;stroke-width:.06}50%{opacity:1;stroke-width:.11}}
 #game .frame.hit-shake{animation:bdHitShake .32s cubic-bezier(.36,.07,.19,.97)}
 @keyframes bdHitShake{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(-3px,2px,0)}50%{transform:translate3d(3px,-2px,0)}75%{transform:translate3d(-2px,1px,0)}}
 
@@ -7735,7 +7826,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
 
 <script id="mallJs">
 (function(){
-  const {S,$,save,toast,homeStats,getDb,watchAd,needLogin,getFUser}=window.__RW||{};
+  const {S,$,save,toast,homeStats,getDb,watchAd,needLogin,getFUser,openShop,front}=window.__RW||{};
   const fmtL=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n)};
   const U=()=>{try{return getFUser?getFUser():null}catch(e){return null}};
   const ensureMallState = () => {
@@ -7954,7 +8045,7 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
       </div>`;
     hd.innerHTML = leftHtml + rightHtml;
     $('mallClose').onclick = () => $('mallM').style.display = 'none';
-    $('mallGemAdd').onclick = () => { $('mallM').style.display = 'none'; openShop('g'); };
+    $('mallGemAdd').onclick = () => { $('mallM').style.display = 'none'; if(typeof openShop==='function') openShop('g'); else if($('plG')) $('plG').click(); };
     if($('mallBack')) $('mallBack').onclick = () => { mallView = 'home'; renderMall(); };
     if($('mallHist')) $('mallHist').onclick = () => showMallHistory();
     if($('mallExch')) $('mallExch').onclick = () => showMallExchange();
@@ -8136,11 +8227,14 @@ body.gm{overflow:hidden!important;overscroll-behavior:none!important}
   };
 
   window.openMall = (startView) => {
-    if(typeof needLogin === 'function' && needLogin()) return;
     mallView = startView || 'home';
     mallFilter = 'All';
     renderMall();
-    $('mallM').style.display = 'flex';
+    const m = $('mallM');
+    if(m){
+      m.style.display = 'flex';
+      if(typeof front === 'function') front(m);
+    }
   };
 
   // Rebind Home top-right Cart button to open the new Store instead of Diamond/Coins shop
@@ -8276,7 +8370,7 @@ html body #pflv.pfbd{width:64px!important;height:64px!important;margin:-16px 4px
 .pfach .ach u s{display:block;height:100%;background:#7c8f99;text-decoration:none}
 .pfach .ach.on{background:linear-gradient(180deg,#ffe98a,#f2b21f);color:#4a2a00;box-shadow:0 2px 0 #b57a00,inset 0 1px 0 #fff9}
 .pfach .ach.on i{filter:none;opacity:1}.pfach .ach.on u s{background:#8a4b00}
-html body #pfa{position:relative;overflow:visible!important}
+html body #pfa{position:absolute!important;overflow:visible!important}
 html body .pfbd-av{position:absolute!important;right:-14px!important;bottom:-16px!important;left:auto!important;top:auto!important;width:46px!important;height:48px!important;background:none!important;border:0!important;pointer-events:none;filter:drop-shadow(0 2px 3px #0008);z-index:3}
 </style>
 <style id="bigRewCss">
@@ -9241,6 +9335,24 @@ html body #vdP .card,html body #own .card,html body #fxC .card,html body #rmSt .
 
 /* dialogs + overlays */
 html body .ov{background:rgba(24,12,0,.78)!important}
+html body #pfv{background:#d4f4ea!important;padding:0!important;align-items:flex-start!important;overflow:auto!important}
+html body #pfv .pfw{width:100%!important;max-width:480px!important;margin:0 auto!important;min-height:100dvh!important;background:#d4f4ea!important;position:relative!important;color:#3d7f6c!important}
+html body #pfv .pfban{height:175px!important;position:relative!important;overflow:hidden!important;background:linear-gradient(180deg,#1a6b3c 0%,#2b8a44 45%,#1d6e35 100%)!important}
+html body #pfv .pfban::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 28px,transparent 28px 56px),radial-gradient(ellipse at 50% 55%,transparent 22%,rgba(255,255,255,.18) 22.5% 23.5%,transparent 24%),linear-gradient(180deg,rgba(0,0,0,.18),transparent 40%,rgba(0,0,0,.22))!important}
+html body #pfv #pfa{position:absolute!important;top:126px!important;left:50%!important;transform:translateX(-50%)!important;width:98px!important;height:98px!important;border-radius:50%!important;border:5px solid #2fd37a!important;background:#2d2016!important;font-size:3rem!important;z-index:4!important;box-shadow:0 4px 12px rgba(0,0,0,.28)!important}
+html body #pfv .pfbd-av{right:-10px!important;bottom:-10px!important;width:40px!important;height:42px!important}
+html body #pfv .pfbody{background:#d4f4ea!important;padding:56px 14px 28px!important;position:relative!important;text-align:center!important}
+html body #pfv .pfic{position:absolute!important;top:56px!important;width:40px!important;height:40px!important;border-radius:50%!important;background:#e8fbf4!important;border:1.5px solid #aee8d3!important;color:#1fb98f!important;font-size:1.15rem!important;display:grid!important;place-items:center!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+html body #pfv .pfic.l{left:16px!important}
+html body #pfv .pfic.r{right:16px!important}
+html body #pfv .pfn{font:900 1.25rem "Trebuchet MS",sans-serif!important;color:#2b6e5c!important;margin:0 56px!important}
+html body #pfv .pfid{font-weight:800!important;color:#52a38d!important;font-size:.95rem!important;margin-top:2px!important}
+html body #pfv .pfch{display:flex!important;justify-content:center!important;align-items:center!important;gap:6px!important;margin:7px 0 4px!important;flex-wrap:wrap!important}
+html body #pfv .pfch span{background:#c1ede0!important;border-radius:999px!important;padding:3px 10px!important;font-size:.8rem!important;font-weight:800!important;color:#2d7d67!important}
+html body #pfv .pfbio{min-height:18px!important;font-size:.85rem!important;font-weight:700!important;color:#4c937f!important;margin-bottom:12px!important}
+html body #pfv .pfcard,html body #pfv .pfsec{background:#ebf9f4!important;border-radius:14px!important;padding:12px 14px!important;margin-bottom:12px!important;border:1.5px solid #fff!important;box-shadow:0 3px 10px rgba(15,85,60,.08)!important}
+html body #pfv .pfsec{padding-top:46px!important}
+html body #pfv .pftag{top:0!important;left:0!important;border-radius:14px 0 0 0!important;font-size:1.05rem!important;padding:5px 32px 5px 14px!important}
 html body .card{
   background:linear-gradient(180deg,#3a2410 0%,#1e1206 100%)!important;
   border:1.5px solid rgba(233,189,75,.7)!important;color:var(--ivory)!important;
